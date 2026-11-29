@@ -42,18 +42,22 @@ export function episodeCards(episodes: RailEpisode[]): RailCard[] {
 
 // A horizontal, scroll-snap shelf. Server-rendered: no client JS, so the
 // cards and their links work before hydration and on slow devices.
+// Variants (The Blue Pages): "tile" is a bordered card; "flat" sits straight
+// on the background with no border or fill.
 export default function ShowRail({
   id,
   title,
   href,
   cards,
   empty,
+  variant = "tile",
 }: {
   id: string;
   title: string;
   href?: string;
   cards: RailCard[];
   empty?: string;
+  variant?: "tile" | "flat";
 }) {
   return (
     <section className="show-rail" aria-labelledby={`${id}-heading`}>
@@ -66,7 +70,7 @@ export default function ShowRail({
       ) : (
         <div className="rail-track" role="list">
           {cards.map((card) => (
-            <Link href={card.href} className="rail-card" key={card.id} role="listitem">
+            <Link href={card.href} className={`rail-card${variant === "flat" ? " rail-card-flat" : ""}`} key={card.id} role="listitem">
               <Image
                 className="rail-card-art"
                 src={card.image}

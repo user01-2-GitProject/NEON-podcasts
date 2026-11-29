@@ -37,6 +37,19 @@ test("brand palette, old teal and lavender gone", () => {
   }
 });
 
+test("the Blue Pages palette is fixed in both themes (BOARD 2026-11-29)", () => {
+  // The newspaper look is one editorial identity: cream first screen, then
+  // navy. Same values in both themes, so the toggle never restyles it.
+  for (const theme of ['"light"', '"dark"']) {
+    const b = block(`:root[data-theme=${theme}]`);
+    assert.match(b, /--paper: #f2ecdb;/);
+    assert.match(b, /--ink: #101216;/);
+    assert.match(b, /--blue-pages: #1b2a4a;/);
+    assert.match(b, /--blue-pages-2: #17325e;/);
+    assert.match(b, /--gold: #d9ae2e;/);
+  }
+});
+
 function files(dir) {
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);

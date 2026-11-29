@@ -106,6 +106,133 @@
   white-space: nowrap;
 }
 
+/* ---- The Blue Pages (2026-11-29, BOARD) ----
+   The home page is a newspaper: cream paper for about the first screen
+   (masthead + lead story), then a gold-ruled break into deep navy for the
+   rest of the feed. The palette is fixed — ink #101216, cream #f2ecdb,
+   navy #1b2a4a, gold #d9ae2e — and does not follow the theme toggle. */
+
+.cream-zone {
+  background: var(--paper);
+  color: var(--ink);
+  /* The front page is cream for about the first screen; the lead story can
+     run longer, the navy feed starts below. */
+  min-height: calc(100svh - 60px);
+}
+/* Theme tokens for secondary text would wash out on cream in dark mode. */
+.cream-zone .muted {
+  color: var(--ink);
+  opacity: 0.68;
+}
+.cream-zone .error {
+  color: var(--ink);
+}
+
+.masthead {
+  padding: 28px 0 16px;
+  border-bottom: 4px double var(--ink);
+  text-align: center;
+  color: var(--ink);
+}
+.masthead-dateline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.masthead-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(64px, 14vw, 120px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+}
+.masthead-motto {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+}
+
+.page-two-break {
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  padding: 14px 16px;
+  border-top: 1px solid var(--gold);
+  border-bottom: 3px solid var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.navy-zone {
+  background: var(--blue-pages);
+  color: var(--paper);
+}
+.navy-zone .rail-heading {
+  border-bottom-color: var(--gold);
+}
+.navy-zone .rail-heading h2 {
+  color: var(--paper);
+}
+.navy-zone .rail-more {
+  color: var(--gold);
+}
+.navy-zone .muted {
+  color: var(--paper);
+  opacity: 0.72;
+}
+/* Tiles are bordered cards on a lighter navy; square corners, newspaper. */
+.navy-zone .rail-card {
+  background: var(--blue-pages-2);
+  border-color: color-mix(in srgb, var(--paper) 22%, transparent);
+  border-radius: 0;
+  color: var(--paper);
+}
+.navy-zone .rail-card:hover {
+  background: color-mix(in srgb, var(--blue-pages-2) 82%, var(--paper));
+}
+.navy-zone .rail-card-art {
+  border-radius: 0;
+}
+.navy-zone .rail-card-title {
+  color: var(--paper);
+}
+.navy-zone .panel {
+  background: var(--blue-pages-2);
+  border-color: var(--gold);
+  color: var(--paper);
+}
+.navy-zone .panel h2 {
+  color: var(--paper);
+}
+
+/* Flat variant: no border, no fill — the card sits straight on the
+   background. The navy-zone rules above must not re-fill it. */
+.rail-card-flat {
+  background: transparent;
+  border-color: transparent;
+  padding: 0;
+}
+.rail-card-flat:hover {
+  background: transparent;
+  transform: none;
+}
+.navy-zone .rail-card-flat {
+  background: transparent;
+  border-color: transparent;
+}
+.navy-zone .rail-card-flat:hover {
+  background: transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rail-card { transition: none; }
   .rail-track { scroll-behavior: auto; }

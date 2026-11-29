@@ -6,6 +6,7 @@ const page = readFileSync("app/page.tsx", "utf8");
 const route = readFileSync("app/api/browse/route.ts", "utf8");
 const rail = readFileSync("components/ShowRail.tsx", "utf8");
 const css = readFileSync("app/home-rails.css", "utf8");
+const globals = readFileSync("app/globals.css", "utf8");
 
 // Every rail query runs as soon as getHomeRails is called, so return prepared
 // rows in call order: your shows, official, fresh episodes, everything.
@@ -95,4 +96,44 @@ test("rails scroll horizontally with snap points and show official badges", () =
   assert.match(css, /var\(--font-display/);
   assert.match(rail, /<OfficialBadge size=\{20\}/);
   assert.match(rail, /role="list"/);
+});
+
+test("the home page is a newspaper: cream first screen, then navy", () => {
+  // Zones in order: cream (masthead + lead) -> gold-ruled break -> navy feed.
+  const cream = page.indexOf('className="cream-zone"');
+  const navy = page.indexOf('className="navy-zone"');
+  const breakAt = page.indexOf("Page Two — The Feed");
+  assert.notEqual(cream, -1, "missing cream zone");
+  assert.notEqual(navy, -1, "missing navy zone");
+  assert.ok(cream < breakAt && breakAt < navy, "cream, break, navy out of order");
+  assert.match(page, /className="masthead"/);
+  assert.match(page, /All the shows that are fit to hear\./);
+  assert.match(page, /className="lead-kicker">The Lead</);
+  assert.match(page, /className="lead-headline"/);
+  assert.match(page, /featured\.description/);
+  assert.match(css, /\.cream-zone \{[\s\S]*min-height: calc\(100svh/);
+  assert.match(css, /\.masthead-name \{[\s\S]*font-family: var\(--font-display/);
+  assert.match(globals, /\.lead-body::first-letter/);
+  assert.match(globals, /\.featured-show \{[\s\S]*border-top: 3px solid var\(--ink\)/);
+  assert.match(css, /\.navy-zone \{[\s\S]*background: var\(--blue-pages\)/);
+  assert.match(css, /\.page-two-break \{[\s\S]*border-bottom: 3px solid var\(--gold\)/);
+});
+
+test("rails are tiles for Your shows and NEON Official, flat for the feed", () => {
+  const yourShows = page.indexOf('id="your-shows"');
+  const official = page.indexOf('id="official"');
+  const fresh = page.indexOf('id="fresh"');
+  const everything = page.indexOf('id="everything"');
+  for (const [at, label] of [[yourShows, "your-shows"], [official, "official"]]) {
+    const chunk = page.slice(at, at + 400);
+    assert.match(chunk, /variant="tile"/, `${label} should be a bordered tile`);
+  }
+  for (const [at, label] of [[fresh, "fresh"], [everything, "everything"]]) {
+    const chunk = page.slice(at, at + 400);
+    assert.match(chunk, /variant="flat"/, `${label} should be flat on the background`);
+  }
+  assert.match(rail, /variant\?: "tile" \| "flat"/);
+  assert.match(rail, /rail-card-flat/);
+  assert.match(css, /\.rail-card-flat \{[\s\S]*background: transparent/);
+  assert.match(css, /\.navy-zone \.rail-card \{[\s\S]*border-radius: 0/);
 });
