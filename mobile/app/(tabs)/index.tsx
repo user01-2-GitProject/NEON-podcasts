@@ -1,5 +1,6 @@
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { DownloadButton, ErrorBanner, ListMessage } from "../../components";
+import { RadioCard } from "../../components/RadioCard";
 import { api, type FeedEpisode } from "../../lib/api";
 import { usePlayer } from "../../lib/player";
 import { colors } from "../../lib/theme";
@@ -17,9 +18,12 @@ export default function Following() {
       keyExtractor={(e) => e.id}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} />}
       ListHeaderComponent={
-        error && data && data.length > 0 ? (
-          <ErrorBanner message="Couldn't refresh. Showing the last load." onRetry={() => void refresh()} />
-        ) : undefined
+        <View style={{ gap: 8 }}>
+          <RadioCard />
+          {error && data && data.length > 0 ? (
+            <ErrorBanner message="Couldn't refresh. Showing the last load." onRetry={() => void refresh()} />
+          ) : null}
+        </View>
       }
       ListEmptyComponent={
         <ListMessage

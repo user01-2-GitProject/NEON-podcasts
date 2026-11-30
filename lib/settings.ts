@@ -11,6 +11,8 @@ export const SETTING_KEYS = {
   openAiTtsApiKey: "openai_tts_api_key",
   openAiTtsVoice: "openai_tts_voice",
   openAiTtsModel: "openai_tts_model",
+  radioStreamUrl: "radio_stream_url",
+  radioStreamLabel: "radio_stream_label",
 } as const;
 
 // "edge" = free Microsoft Edge voices (no key). See lib/voices.ts.
@@ -90,6 +92,31 @@ export function ttsConfigFrom(s: Record<string, string>, env: Record<string, str
     openAiVoice: s[SETTING_KEYS.openAiTtsVoice] || env.OPENAI_TTS_VOICE || DEFAULT_OPENAI_VOICE,
     openAiModel: s[SETTING_KEYS.openAiTtsModel] || env.OPENAI_TTS_MODEL || DEFAULT_OPENAI_TTS_MODEL,
   };
+}
+
+export type RadioStreamConfig = { url: string | null; label: string | null };
+
+function normalizeRadioUrl(raw: string | null | undefined): string | null {
+  const value = (raw ?? "").trim();
+  if (!value) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  return parsed.toString();
+}
+
+export function radioConfigFrom(s: Record<string, string>): RadioStreamConfig {
+  const url = normalizeRadioUrl(s[SETTING_KEYS.radioStreamUrl]);
+  const label = (s[SETTING_KEYS.radioStreamLabel] || "").trim().slice(0, 80) || null;
+  return { url, label: url ? label : null };
+}
+
+export async function resolveRadioConfig(): Promise<RadioStreamConfig> {
+  return radioConfigFrom(await getSettings());
 }
 
 export async function resolveTtsConfig(): Promise<TtsConfig> {

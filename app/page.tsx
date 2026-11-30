@@ -3,6 +3,7 @@ import { cadenceLabel } from "@/lib/cadence";
 import { sql } from "@/lib/db";
 import type { Show } from "@/lib/types";
 import OfficialBadge from "@/components/OfficialBadge";
+import RadioPlayer from "@/components/RadioPlayer";
 import ShowSpecForm from "@/components/ShowSpecForm";
 import SignOutButton from "@/components/SignOutButton";
 import UsageMeter from "@/components/UsageMeter";
@@ -42,6 +43,7 @@ export default async function DashboardPage() {
       </header>
 
       <div className="container">
+        <RadioPlayer />
         <UsageMeter />
         {dbError ? (
           <div className="panel">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import SettingsForm from "@/components/SettingsForm";
 import LimitsPanel from "@/components/LimitsPanel";
 import VoiceSettingsPanel from "@/components/VoiceSettingsPanel";
+import RadioSettingsPanel from "@/components/RadioSettingsPanel";
 import DevicesPanel from "@/components/DevicesPanel";
 import TokenAdmin from "@/components/TokenAdmin";
 import DeleteAccountPanel from "@/components/DeleteAccountPanel";
@@ -31,6 +32,7 @@ export default async function SettingsPage() {
         <DeleteAccountPanel />
         {isOwner ? <SettingsForm /> : null}
         {isOwner ? <VoiceSettingsPanel /> : null}
+        {isOwner ? <RadioSettingsPanel /> : null}
         {isOwner ? <LimitsPanel /> : null}
         {isOwner ? <TokenAdmin /> : null}
       </div>

@@ -24,6 +24,8 @@ export type FeedEpisode = {
   show_image_url?: string | null;
 };
 
+export type RadioStream = { url: string | null; label: string | null };
+
 // Live API shapes mirror lib/live.ts on the server (snake_case on the wire).
 export type LiveSession = {
   id: string;
@@ -81,6 +83,12 @@ export function absoluteUrl(pathOrUrl: string): string {
 export const api = {
   browse: (token: string) => request<{ shows: BrowseShow[] }>(token, "/api/browse").then((r) => r.shows),
   following: (token: string) => request<{ episodes: FeedEpisode[] }>(token, "/api/following").then((r) => r.episodes),
+  radio: async (): Promise<RadioStream> => {
+    const res = await fetch(`${API_URL}/api/radio`, { headers: { "Cache-Control": "no-store" } });
+    if (!res.ok) return { url: null, label: null };
+    const body = (await res.json().catch(() => null)) as { radio?: RadioStream } | null;
+    return body?.radio ?? { url: null, label: null };
+  },
   follow: (token: string, showId: string) =>
     request<{ ok: true }>(token, "/api/subscriptions", { method: "POST", body: JSON.stringify({ show_id: showId }) }),
   unfollow: (token: string, showId: string) =>
