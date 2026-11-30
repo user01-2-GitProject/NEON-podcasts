@@ -26,10 +26,10 @@ const rails = {
   ],
 };
 
-test("the genre carousel starts All, LIVE and carries the mockup's shelves in order", async () => {
+test("the genre carousel opens News, Sports, LIVE, Comedy, All and carries the mockup's shelves in order", async () => {
   const { GENRES } = await load();
   assert.deepEqual(GENRES.map((g) => g.label), [
-    "All", "LIVE", "News", "Sports", "Tech", "Comedy", "Entertainment", "True Crime",
+    "News", "Sports", "LIVE", "Comedy", "All", "Tech", "Entertainment", "True Crime",
     "Global", "H&G", "History", "Business", "Culture", "Opinion",
   ]);
 });
@@ -86,10 +86,17 @@ test("the waveform is stable per episode and tracks progress", async () => {
 
 test("the app shell matches the mockup", () => {
   const read = (p) => readFileSync(p, "utf8");
-  const tabs = read("mobile/app/(tabs)/_layout.tsx");
-  const labels = [...tabs.matchAll(/\{ route: "[a-z]+", label: "([A-Za-z]+)"/g)].map((m) => m[1]);
+  const tabs = read("mobile/components/AppChrome.tsx");
+  const labels = [...tabs.matchAll(/\{ href: "[a-z/]+", label: "([A-Za-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(labels, ["Home", "Search", "LIVE", "Library", "Create"]);
   assert.match(tabs, /<MiniPlayer \/>[\s\S]*styles\.nav/);
+  // Footer + profile circle on every page; Settings only reachable via Profile.
+  assert.match(read("mobile/app/(tabs)/_layout.tsx"), /tabBar=\{\(\) => <Footer \/>\}/);
+  const root = read("mobile/app/_layout.tsx");
+  assert.match(root, /<Footer \/>/);
+  assert.match(root, /<HeaderLeft/);
+  assert.ok(!existsSync("mobile/app/(tabs)/settings.tsx"));
+  assert.match(read("mobile/app/profile.tsx"), /router\.push\("\/settings"\)/);
   assert.ok(existsSync("mobile/app/(tabs)/create.tsx"));
   const home = read("mobile/app/(tabs)/index.tsx");
   assert.match(home, /NEONspelledout\.png/);

@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ErrorBanner, ListMessage } from "../../components";
 import { absoluteUrl, api, showByToken } from "../../lib/api";
 import { displayFont } from "../../lib/fonts";
+import { LinearGradient } from "expo-linear-gradient";
+import { ProfileCircle } from "../../components/AppChrome";
 import { buildHome, GENRES, groundFor, type GenreId, type HomeEpisode, type HomeSection, type HomeShow } from "../../lib/home";
 import { loadHome } from "../../lib/home-api";
 import { usePlayer } from "../../lib/player";
@@ -81,20 +83,30 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: top.bg, paddingTop: insets.top }}>
-      <View style={[styles.carousel, { borderBottomColor: top.border }]}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      <View style={[styles.carousel, styles.topBar, { borderBottomColor: top.border }]}>
+        <ProfileCircle />
+        <ScrollView style={{ flex: 1 }} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {GENRES.map((g) => {
             const active = genre === g.id;
+            // LIVE: a solid red square with white letters. All: the normal chip
+            // with gold trim and gold lettering. The rest fill gold when picked.
+            const isLive = g.id === "live";
+            const isAll = g.id === "all";
+            const chipStyle = isLive
+              ? [styles.chip, styles.liveChip, { backgroundColor: top.live, borderColor: top.live }]
+              : isAll
+                ? [styles.chip, { backgroundColor: top.card, borderColor: top.hairline, borderWidth: active ? 2 : 1 }]
+                : [styles.chip, { backgroundColor: active ? top.hairline : top.card, borderColor: active ? top.hairline : top.border }];
+            const textColor = isLive ? "#FFFFFF" : isAll ? top.hairline : active ? themes.light.bg : top.text;
             return (
               <Pressable
                 key={g.id}
                 onPress={() => pickGenre(g.id)}
-                style={[styles.chip, { backgroundColor: active ? top.hairline : top.card, borderColor: active ? top.hairline : top.border }]}
+                style={chipStyle}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
               >
-                {g.id === "live" ? <View style={[styles.dot, { backgroundColor: top.live }]} /> : null}
-                <Text style={[styles.chipText, { color: active ? themes.light.bg : top.text }]}>{g.label}</Text>
+                <Text style={[styles.chipText, { color: textColor }]}>{g.label}</Text>
               </Pressable>
             );
           })}
@@ -105,6 +117,12 @@ export default function Home() {
         ref={feed}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={top.hairline} />}
       >
+        {/* Network name under the carousel; scrolls away with the feed (not sticky). */}
+        <View style={[styles.network, { backgroundColor: top.bg, borderBottomColor: top.border }]} accessibilityRole="header">
+          <Text style={[styles.networkText, { color: top.hairline }]}>needlessly engineered</Text>
+          <Text style={[styles.networkText, styles.networkIndent, { color: top.hairline }]}>online network</Text>
+        </View>
+
         {error && data ? <ErrorBanner message="Couldn't refresh. Showing the last load." onRetry={() => void refresh()} /> : null}
 
         {live ? (
@@ -152,18 +170,9 @@ export default function Home() {
           </View>
         ) : null}
 
-        {/* Always drawn: the profile circle here is the way into Settings. */}
         <View style={[styles.section, { backgroundColor: ground("hero").bg }]}>
           <View style={styles.heroHead}>
             <Text style={[styles.heading, { color: ground("hero").heading, fontFamily: displayFont }]}>Featured</Text>
-            <Pressable
-              onPress={() => router.push("/settings")}
-              style={[styles.profile, { backgroundColor: ground("hero").hairline }]}
-              accessibilityRole="button"
-              accessibilityLabel="Settings"
-            >
-              <Text style={styles.profileText}>N</Text>
-            </Pressable>
           </View>
           {home?.hero ? <HeroCard show={home.hero} colors={ground("hero")} onOpen={openShow} /> : null}
           {home?.heroRows.map((episode) => (
@@ -247,13 +256,18 @@ function Feature({ image, title, subtitle, live, onPress }: {
           <Text style={styles.badgeText}>LIVE</Text>
         </View>
       ) : null}
-      <View style={styles.featureFoot}>
+      {/* As in the mockup: no box, the title sits on the art over a soft navy fade. */}
+      <LinearGradient
+        colors={["rgba(24,51,65,0)", "rgba(24,51,65,0.55)", "rgba(24,51,65,0.92)"]}
+        locations={[0, 0.45, 1]}
+        style={styles.featureFoot}
+      >
         {image ? <Image source={art(image)} style={styles.featureIcon} /> : null}
         <View style={{ flex: 1 }}>
           <Text style={styles.featureTitle} numberOfLines={1}>{title}</Text>
           <Text style={styles.featureSub} numberOfLines={1}>{subtitle}</Text>
         </View>
-      </View>
+      </LinearGradient>
     </Pressable>
   );
 }
@@ -327,11 +341,15 @@ const styles = StyleSheet.create({
   chips: { paddingHorizontal: 12, paddingVertical: 10, gap: 8 },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
   chipText: { fontSize: 13, fontWeight: "700" },
-  dot: { width: 7, height: 7, borderRadius: 4 },
+  network: { paddingHorizontal: 16, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth },
+  networkText: { fontSize: 11, fontWeight: "700", letterSpacing: 1.5, lineHeight: 14 },
+  networkIndent: { paddingLeft: 48 },
+  liveChip: { borderRadius: 0, borderWidth: 2 },
+  topBar: { flexDirection: "row", alignItems: "center", paddingLeft: 12 },
   feature: { width: "100%", aspectRatio: 16 / 9, backgroundColor: themes.dark.card, justifyContent: "flex-end" },
-  featureFoot: { flexDirection: "row", alignItems: "center", gap: 10, padding: 10, backgroundColor: "rgba(10,20,28,0.68)" },
+  featureFoot: { flexDirection: "row", alignItems: "flex-end", gap: 10, paddingHorizontal: 12, paddingBottom: 10, paddingTop: 56 },
   featureIcon: { width: 34, height: 34, borderRadius: 6 },
-  featureTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
+  featureTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "800", textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 4 },
   featureSub: { color: "#FFFFFF", fontSize: 11 },
   badge: { position: "absolute", top: 10, left: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 },
   badgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
@@ -345,8 +363,6 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: 14, paddingVertical: 16, gap: 10 },
   heroHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   heading: { fontSize: 21, fontWeight: "700" },
-  profile: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  profileText: { color: themes.light.bg, fontWeight: "800" },
   heroArt: { width: "100%", aspectRatio: 16 / 10, borderRadius: 10 },
   thumbs: { flexDirection: "row", gap: 8, padding: 12 },
   thumb: { flex: 1 },

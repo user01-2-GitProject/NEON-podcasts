@@ -1,10 +1,10 @@
 import { Link } from "expo-router";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { LegalLinks } from "../../components";
-import { useAuth } from "../../lib/auth";
-import { API_URL } from "../../lib/config";
-import { useTheme } from "../../lib/theme-context";
-import type { ThemePreference } from "../../lib/theme";
+import { LegalLinks } from "../components";
+import { useAuth } from "../lib/auth";
+import { API_URL } from "../lib/config";
+import { useTheme } from "../lib/theme-context";
+import type { ThemePreference } from "../lib/theme";
 
 const THEME_CHOICES: { value: ThemePreference; label: string }[] = [
   { value: "light", label: "Light" },

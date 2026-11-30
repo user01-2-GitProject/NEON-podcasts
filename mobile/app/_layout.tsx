@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "../lib/auth";
+import { Footer, HeaderLeft } from "../components/AppChrome";
 import { DownloadsProvider } from "../lib/downloads";
 import { PlayerProvider } from "../lib/player";
 import { registerPushToken } from "../lib/push";
@@ -31,13 +32,16 @@ function AuthGate() {
     );
   }
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={theme === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: c.bg },
           headerTintColor: c.text,
           contentStyle: { backgroundColor: c.bg },
+          // Every page gets the profile circle top-left (after the back chevron).
+          headerBackVisible: false,
+          headerLeft: ({ canGoBack }) => <HeaderLeft canGoBack={canGoBack} />,
         }}
       >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -45,8 +49,12 @@ function AuthGate() {
       <Stack.Screen name="about" options={{ title: "About NEON" }} />
       <Stack.Screen name="show/[token]" options={{ title: "Show" }} />
       <Stack.Screen name="live/[id]" options={{ title: "Live session" }} />
+      <Stack.Screen name="profile" options={{ title: "Profile" }} />
+      <Stack.Screen name="settings" options={{ title: "Settings" }} />
       </Stack>
-    </>
+      {/* The tabs draw this footer as their tab bar; every other signed-in page gets it here. */}
+      {segments[0] !== "(tabs)" && segments[0] !== "login" && token ? <Footer /> : null}
+    </View>
   );
 }
 
