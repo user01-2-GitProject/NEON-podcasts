@@ -17,6 +17,10 @@ export const WEB_URL: string = baseUrl(
 export const PRIVACY_URL = `${WEB_URL}/privacy`;
 export const TERMS_URL = `${WEB_URL}/terms`;
 
+// Optional: when unset, Home has no radio slot.
+export const RADIO_STREAM_URL = process.env.EXPO_PUBLIC_RADIO_STREAM_URL;
+export const RADIO_STREAM_TITLE = process.env.EXPO_PUBLIC_RADIO_STREAM_TITLE;
+
 // Google OAuth client IDs (one per platform), created in Google Cloud console.
 export const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 export const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID;

@@ -3,10 +3,12 @@ import { useMemo, useRef, useState } from "react";
 import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { ErrorBanner, ListMessage } from "../../components";
 import { absoluteUrl, api, showByToken } from "../../lib/api";
+import { RADIO_STREAM_TITLE, RADIO_STREAM_URL } from "../../lib/config";
 import { displayFont } from "../../lib/fonts";
 import { buildHome, GENRES, groundFor, type GenreId, type HomeEpisode, type HomeSection, type HomeShow } from "../../lib/home";
 import { loadHome } from "../../lib/home-api";
 import { usePlayer } from "../../lib/player";
+import { radioEpisode } from "../../lib/radio";
 import { themes, type ThemeColors } from "../../lib/theme";
 import { useTheme } from "../../lib/theme-context";
 import { useApi } from "../../lib/useApi";
@@ -76,6 +78,7 @@ export default function Home() {
   const top = ground("carousel");
   const live = genre === "all" ? data?.live : null;
   const feature = home?.feature ?? null;
+  const radio = radioEpisode(RADIO_STREAM_URL, RADIO_STREAM_TITLE);
 
   return (
     <View style={{ flex: 1, backgroundColor: top.bg }}>
@@ -141,6 +144,22 @@ export default function Home() {
             accessibilityLabel="Needlessly Engineered Online Network"
           />
         </View>
+
+        {radio ? (
+          <Pressable
+            onPress={() => play(radio)}
+            style={[styles.radio, { backgroundColor: top.card, borderColor: top.hairline }]}
+            accessibilityRole="button"
+            accessibilityLabel={`Play ${radio.title}`}
+          >
+            <View style={[styles.radioDot, { backgroundColor: top.live }]} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.radioLabel, { color: top.hairline }]}>RADIO STREAM</Text>
+              <Text style={[styles.radioTitle, { color: top.text }]} numberOfLines={1}>{radio.title}</Text>
+            </View>
+            <Text style={[styles.radioPlay, { color: top.text }]}>Play</Text>
+          </Pressable>
+        ) : null}
 
         {!home || home.empty ? (
           <View style={{ backgroundColor: ground("grid").bg, paddingBottom: 48 }}>
@@ -332,6 +351,14 @@ const styles = StyleSheet.create({
   clips: { gap: 8, padding: 12 },
   clip: { width: CLIP_W, aspectRatio: 9 / 16, borderRadius: 10, overflow: "hidden" },
   fill: { width: "100%", height: "100%" },
+  radio: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 14, marginBottom: 12, padding: 12, borderWidth: 1, borderRadius: 10 },
+  radioDot: { width: 9, height: 9, borderRadius: 5 },
+  radioLabel: { fontSize: 10, fontWeight: "800", letterSpacing: 1.2 },
+  radioTitle: { fontSize: 15, fontWeight: "700", marginTop: 2 },
+  radioPlay: { fontSize: 13, fontWeight: "800" },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", paddingHorizontal: 12, paddingTop: 12, paddingBottom: 6, rowGap: 6 },
+  tile: { width: "49%" },
+  tileArt: { width: "100%", aspectRatio: 1, borderRadius: 8 },
   tileTitle: { fontSize: 13, fontWeight: "700", marginTop: 6 },
   tileSub: { fontSize: 12, marginTop: 2 },
   section: { paddingHorizontal: 14, paddingVertical: 16, gap: 10 },
