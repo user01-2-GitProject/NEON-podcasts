@@ -43,20 +43,21 @@ test("tab chrome and shared components use theme colors with gold hairlines", ()
   assert.match(tabs, /tabBarActiveTintColor: c\.accent/);
 });
 
-test("the player card is branded: cream/navy card, Didone title, 18% orbit stamp", () => {
+test("the player card keeps its themed chrome and shows clean cover art", () => {
   assert.match(player, /backgroundColor: c\.card, borderColor: c\.border/);
   assert.match(player, /fontFamily: displayFont/);
   assert.match(fonts, /ios: "Didot"/);
   assert.match(player, /backgroundColor: c\.hairline/);
-  assert.match(player, /source=\{require\("\.\.\/assets\/neon-official\.gif"\)\}/);
-  assert.match(player, /width: "18%", height: "18%", right: "4%", bottom: "4%"/);
-  assert.match(player, /accessibilityLabel="NEON official show"/);
+  assert.match(player, /coverArt\(episode\.show_title, episode\.show_is_official, episode\.show_image_url\)/);
+  assert.doesNotMatch(player, /neon-official\.gif/);
+  assert.match(player, /<ShowName official=/);
 });
 
-test("the show screen carries the stamp and shows the full player card", () => {
+test("the show screen keeps the official badge in the header and shows clean cover art", () => {
   assert.match(show, /<PlayerCard episode=\{current\} \/>/);
-  assert.match(show, /require\("\.\.\/\.\.\/assets\/neon-official\.gif"\)/);
-  assert.match(show, /width: "18%", height: "18%", right: "4%", bottom: "4%"/);
+  assert.match(show, /coverArt\(show\.title, show\.is_official, show\.image_url\)/);
+  assert.doesNotMatch(show, /neon-official\.gif/);
+  assert.match(show, /<OfficialBadge size=/);
   assert.match(show, /fontFamily: displayFont/);
   assert.match(show, /styles\.hairline, \{ backgroundColor: c\.hairline \}/);
 });

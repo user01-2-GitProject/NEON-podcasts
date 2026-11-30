@@ -1,5 +1,6 @@
 import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
-import { absoluteUrl, type FeedEpisode } from "./lib/api";
+import type { FeedEpisode } from "./lib/api";
+import { coverArt } from "./lib/cover-art";
 import { PRIVACY_URL, TERMS_URL } from "./lib/config";
 import { useDownloads } from "./lib/downloads";
 import { playedBars, waveform } from "./lib/home";
@@ -47,11 +48,12 @@ export function MiniPlayer() {
   if (!current) return null;
   const c = themes[theme === "dark" ? "light" : "dark"];
   const played = playedBars(currentTime, duration, BAR_COUNT);
+  const artwork = coverArt(current.show_title, current.show_is_official, current.show_image_url);
   return (
     <View style={[styles.mini, { backgroundColor: c.bg }]}>
       <View style={styles.miniRow}>
-        {current.show_image_url ? (
-          <Image source={{ uri: absoluteUrl(current.show_image_url) }} style={styles.miniArt} />
+        {artwork !== undefined ? (
+          <Image source={artwork} style={styles.miniArt} />
         ) : null}
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: c.text }]} numberOfLines={1}>{current.title}</Text>
