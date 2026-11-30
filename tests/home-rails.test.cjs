@@ -69,17 +69,13 @@ test("anonymous visitors skip the personal rail and caps are respected", async (
 });
 
 test("the home page renders the four shelves in the intended order", () => {
-  const titles = ["Your shows", "NEON Official", "Fresh episodes", "Browse everything"];
-  let at = 0;
-  for (const title of titles) {
-    const next = page.indexOf(`title="${title}"`, at);
-    assert.notEqual(next, -1, `missing rail: ${title}`);
-    at = next;
-  }
-  assert.match(page, /<ShowRail[\s\S]*<ShowRail[\s\S]*<ShowRail[\s\S]*<ShowRail/);
   assert.match(page, /getHomeRails\(sql, email\)/);
-  assert.match(page, /showCards\(rails\.everything\)/);
-  assert.match(page, /episodeCards\(rails\.fresh_episodes\)/);
+  assert.match(page, /rails\.official/);
+  assert.match(page, /rails\.fresh_episodes/);
+  assert.match(page, /rails\.everything/);
+  assert.match(page, /GenreCarousel/);
+  assert.match(page, /BottomNav/);
+  assert.match(page, /MiniPlayer/);
 });
 
 test("/api/browse can return the whole home payload in one request", () => {

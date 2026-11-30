@@ -184,9 +184,9 @@ export default async function HomePage() {
         {/* Fresh Episodes rail — keeps the existing horizontal scroll for overflow */}
         {rails.fresh_episodes.length > 3 ? (
           <section className="blend-navy" style={{ padding: "20px 16px" }}>
-            <div className="rail-heading">
-              <h2 style={{ color: "#F9F2E2", fontFamily: "var(--font-display)" }}>New episodes</h2>
-              <Link href="/browse" className="rail-more" style={{ color: "#D9C79A" }}>See all →</Link>
+            <div className="rail-heading rail-heading-on-navy">
+              <h2>New episodes</h2>
+              <Link href="/browse" className="rail-more">See all →</Link>
             </div>
             <div className="rail-track">
               {rails.fresh_episodes.slice(3).map((ep) => (

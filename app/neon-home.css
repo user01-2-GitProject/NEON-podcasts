@@ -21,6 +21,8 @@
 }
 .blend-navy .muted { color: #B9C3C5; }
 .blend-navy a { color: #D9C79A; }
+.blend-navy .rail-heading-on-navy h2 { color: #F9F2E2; font-family: var(--font-display); }
+.blend-navy .rail-heading-on-navy .rail-more { color: #D9C79A; }
 
 .blend-slate {
   background: #3D5A7E;
