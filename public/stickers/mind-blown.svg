@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<style>.boom { transform-origin: 64px 40px; animation: boom 1.4s ease-out infinite; }
+@keyframes boom { 0% { transform: scale(.2); opacity: 0; } 30% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1.4) translateY(-6px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+<defs><filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#g)">
+  <circle cx="64" cy="76" r="38" fill="#ffd166"/>
+  <circle cx="50" cy="72" r="6" fill="#2a1d00"/><circle cx="78" cy="72" r="6" fill="#2a1d00"/>
+  <ellipse cx="64" cy="94" rx="8" ry="10" fill="#2a1d00"/>
+  <g class="boom">
+    <circle cx="64" cy="30" r="16" fill="#ff7ad9"/>
+    <circle cx="44" cy="24" r="10" fill="#7c9cff"/>
+    <circle cx="86" cy="22" r="11" fill="#5eead4"/>
+  </g>
+</g>
+</svg>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import FollowButton from "@/components/FollowButton";
 import { sql } from "@/lib/db";
+import { mediaUrl } from "@/lib/media";
 import { listFollows, subscriberEmail } from "@/lib/subscriptions";
 
 export const runtime = "nodejs";
@@ -14,6 +15,7 @@ type BrowseShow = {
   rss_token: string;
   published_count: string;
   latest_at: string | null;
+  cover_media_id: string | null;
 };
 
 function formatDate(value: string | null): string {
@@ -34,7 +36,7 @@ export default async function BrowsePage() {
   let dbError: string | null = null;
   try {
     shows = (await sql`
-      select s.id, s.title, s.description, s.rss_token,
+      select s.id, s.title, s.description, s.rss_token, s.cover_media_id,
         count(e.*) filter (where e.status = 'published') as published_count,
         max(e.published_at) as latest_at
       from shows s
@@ -57,6 +59,7 @@ export default async function BrowsePage() {
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <Link href="/browse" className="btn secondary">Browse</Link>
           <Link href="/subscriptions" className="btn secondary">Following</Link>
+          <Link href="/community" className="btn secondary">Community</Link>
         </div>
       </header>
 
@@ -70,13 +73,20 @@ export default async function BrowsePage() {
           ) : (
             shows.map((show) => (
               <div className="list-item" key={show.id}>
-                <div>
-                  <h2>{show.title}</h2>
-                  <p className="muted">{show.description || "No description."}</p>
-                  <p className="muted">
-                    {Number(show.published_count)} episodes · {formatDate(show.latest_at)}
-                  </p>
-                  <Link href={`/listen/${show.rss_token}`}>Listen</Link>
+                <div className="show-row">
+                  {show.cover_media_id ? (
+                    <img className="cover-art small" src={mediaUrl(show.cover_media_id) ?? undefined} alt="" />
+                  ) : null}
+                  <div>
+                    <h2>{show.title}</h2>
+                    <p className="muted">{show.description || "No description."}</p>
+                    <p className="muted">
+                      {Number(show.published_count)} episodes · {formatDate(show.latest_at)}
+                    </p>
+                    <Link href={`/listen/${show.rss_token}`}>Listen</Link>
+                    {" · "}
+                    <Link href={`/community?room=${show.id}`}>Chat</Link>
+                  </div>
                 </div>
                 <FollowButton showId={show.id} initialFollowing={followed.includes(show.id)} />
               </div>

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
+import { mediaUrl } from "@/lib/media";
 import type { Show, Briefing, Episode, Run, Pronunciation } from "@/lib/types";
 import BriefingsPanel from "@/components/BriefingsPanel";
 import GeneratePanel from "@/components/GeneratePanel";
 import SteeringPanel from "@/components/SteeringPanel";
 import EpisodesPanel from "@/components/EpisodesPanel";
 import DeleteShowButton from "@/components/DeleteShowButton";
+import CoverArtPanel from "@/components/CoverArtPanel";
 import { auth } from "@/auth";
 
 export const runtime = "nodejs";
@@ -52,11 +54,13 @@ export default async function ShowPage({ params }: { params: Promise<{ id: strin
 
       <div className="container">
         <div className="panel">
+          {show.cover_media_id ? <img className="cover-art" src={mediaUrl(show.cover_media_id) ?? undefined} alt={`${show.title} cover art`} /> : null}
           <h2>{show.title}</h2>
           <p className="muted">{show.description || "No description."}</p>
           <p className="muted">
             {show.cadence} · ~{show.target_minutes} min · timezone {show.timezone}
           </p>
+          {owner ? <CoverArtPanel showId={id} coverUrl={mediaUrl(show.cover_media_id)} /> : null}
           {owner ? <DeleteShowButton showId={id} showTitle={show.title} /> : null}
         </div>
 

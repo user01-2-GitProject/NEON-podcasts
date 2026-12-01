@@ -83,6 +83,13 @@ export async function DELETE(_req: Request, { params }: Params) {
   for (const episode of episodes) {
     await storage.delete(episode.id);
   }
+  // Cover art and the show room's chat images would otherwise outlive the show.
+  await sql`
+    delete from media where id in (
+      select cover_media_id from shows where id = ${id}
+      union select media_id from community_messages where show_id = ${id}
+    )
+  `;
   await sql`delete from shows where id = ${id}`;
   return NextResponse.json({ ok: true });
 }

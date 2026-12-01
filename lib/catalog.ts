@@ -1,6 +1,8 @@
 // JSON catalogue for the native app (Phase 3b). Same data as the /browse and
 // /subscriptions pages, plus stream URLs the app can play without a cookie.
 
+import { mediaUrl } from "@/lib/media";
+
 type SqlFn = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<unknown>;
 
 export type BrowseShow = {
@@ -11,6 +13,7 @@ export type BrowseShow = {
   published_count: number;
   latest_at: string | null;
   following: boolean;
+  cover_url: string | null;
 };
 
 export type FeedEpisode = {
@@ -40,7 +43,7 @@ export function publicAudioPath(audioUrl: string | null, rssToken: string): stri
 
 export async function listBrowse(db: SqlFn, email: string): Promise<BrowseShow[]> {
   const rows = (await db`
-    select s.id, s.title, s.description, s.rss_token,
+    select s.id, s.title, s.description, s.rss_token, s.cover_media_id,
            count(e.*) filter (where e.status = 'published')::int as published_count,
            max(e.published_at) as latest_at,
            exists (
@@ -52,8 +55,13 @@ export async function listBrowse(db: SqlFn, email: string): Promise<BrowseShow[]
     group by s.id
     having count(e.*) filter (where e.status = 'published') > 0
     order by latest_at desc nulls last
-  `) as BrowseShow[];
-  return rows.map((r) => ({ ...r, published_count: Number(r.published_count), following: Boolean(r.following) }));
+  `) as (Omit<BrowseShow, "cover_url"> & { cover_media_id: string | null })[];
+  return rows.map(({ cover_media_id, ...r }) => ({
+    ...r,
+    published_count: Number(r.published_count),
+    following: Boolean(r.following),
+    cover_url: mediaUrl(cover_media_id),
+  }));
 }
 
 export async function listFollowingFeed(db: SqlFn, email: string, limit = 100): Promise<FeedEpisode[]> {
@@ -72,17 +80,18 @@ export async function listFollowingFeed(db: SqlFn, email: string, limit = 100): 
 }
 
 export type ShowDetail = {
-  show: { id: string; title: string; description: string | null; rss_token: string };
+  show: { id: string; title: string; description: string | null; rss_token: string; cover_url: string | null };
   episodes: FeedEpisode[];
 };
 
 // One show's published episodes, looked up by its rss_token (the same handle /listen uses).
 export async function getShowByToken(db: SqlFn, rssToken: string): Promise<ShowDetail | null> {
   const shows = (await db`
-    select id, title, description, rss_token from shows where rss_token = ${rssToken} limit 1
-  `) as ShowDetail["show"][];
-  const show = shows[0];
-  if (!show) return null;
+    select id, title, description, rss_token, cover_media_id from shows where rss_token = ${rssToken} limit 1
+  `) as (Omit<ShowDetail["show"], "cover_url"> & { cover_media_id: string | null })[];
+  if (!shows[0]) return null;
+  const { cover_media_id, ...rest } = shows[0];
+  const show = { ...rest, cover_url: mediaUrl(cover_media_id) };
   const rows = (await db`
     select e.id, e.title, e.published_at, e.audio_url
     from episodes e

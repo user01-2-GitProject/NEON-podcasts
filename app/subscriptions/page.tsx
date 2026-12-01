@@ -54,6 +54,7 @@ export default async function SubscriptionsPage() {
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <Link href="/browse" className="btn secondary">Browse</Link>
           <Link href="/subscriptions" className="btn secondary">Following</Link>
+          <Link href="/community" className="btn secondary">Community</Link>
         </div>
       </header>
 

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<style>.bob { animation: bob 1s ease-in-out infinite; transform-origin: 64px 90px; }
+@keyframes bob { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.n1, .n2 { animation: float 2s linear infinite; } .n2 { animation-delay: 1s; }
+@keyframes float { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-50px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+<defs><filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#g)" class="bob">
+  <path d="M24 78 v-14 a40 40 0 0 1 80 0 v14" fill="none" stroke="#5eead4" stroke-width="8" stroke-linecap="round"/>
+  <rect x="14" y="70" width="24" height="36" rx="10" fill="#7c9cff"/>
+  <rect x="90" y="70" width="24" height="36" rx="10" fill="#7c9cff"/>
+</g>
+<g class="notes" fill="#ff7ad9" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">
+  <text class="n1" x="52" y="96">&#9834;</text><text class="n2" x="68" y="96">&#9835;</text>
+</g>
+</svg>

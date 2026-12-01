@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<style>.mic { animation: drop 1.6s cubic-bezier(.5,0,.75,0) infinite; transform-origin: 64px 90px; }
+@keyframes drop { 0% { transform: translateY(-6px) rotate(0); } 60% { transform: translateY(22px) rotate(0); } 70% { transform: translateY(18px) rotate(-8deg); } 100% { transform: translateY(22px) rotate(0); } }
+.shadow { animation: shadow 1.6s ease-in infinite; transform-origin: 64px 118px; }
+@keyframes shadow { 0% { transform: scaleX(.5); } 60%,100% { transform: scaleX(1.1); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+<defs><filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#g)">
+  <g class="mic">
+    <rect x="50" y="10" width="28" height="44" rx="14" fill="#7c9cff"/>
+    <path d="M42 40 v6 a22 22 0 0 0 44 0 v-6" fill="none" stroke="#5eead4" stroke-width="6" stroke-linecap="round"/>
+    <rect x="61" y="68" width="6" height="22" fill="#5eead4"/>
+  </g>
+  <ellipse class="shadow" cx="64" cy="118" rx="26" ry="5" fill="#5eead4" opacity=".4"/>
+</g>
+</svg>

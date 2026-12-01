@@ -20,13 +20,10 @@ export function scopeAllows(scope: ApiTokenScope, method: string): boolean {
 }
 
 // Paths any signed-in user (member or owner) may mutate without being an owner:
-// the community subscriptions and a user's own device/token management.
+// the community (subscriptions, profile, chat) and a user's own device/token management.
 export function isSelfServicePath(pathname: string): boolean {
-  return (
-    pathname === "/api/subscriptions" ||
-    pathname.startsWith("/api/subscriptions/") ||
-    pathname === "/api/me/tokens" ||
-    pathname.startsWith("/api/me/tokens/")
+  return ["/api/subscriptions", "/api/me/tokens", "/api/profile", "/api/community"].some(
+    (prefix) => pathname === prefix || pathname.startsWith(prefix + "/"),
   );
 }
 

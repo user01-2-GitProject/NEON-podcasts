@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<style>.outer, .inner { transform-origin: 64px 116px; animation: flame .5s ease-in-out infinite alternate; }
+.inner { animation-duration: .35s; }
+@keyframes flame { from { transform: scale(1, 1) skewX(-2deg); } to { transform: scale(.94, 1.08) skewX(3deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+<defs><filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#g)">
+  <path class="outer" d="M64 116 C34 116 22 94 28 72 C32 58 42 50 44 34 C56 44 60 54 58 66 C66 58 70 44 66 24 C88 38 104 62 100 86 C96 106 82 116 64 116 Z" fill="#ff9f43"/>
+  <path class="inner" d="M64 114 C48 114 42 102 46 90 C50 80 58 76 60 66 C72 76 80 88 78 100 C76 108 70 114 64 114 Z" fill="#ffe66d"/>
+</g>
+</svg>

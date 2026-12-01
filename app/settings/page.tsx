@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SettingsForm from "@/components/SettingsForm";
 import DevicesPanel from "@/components/DevicesPanel";
+import ProfilePanel from "@/components/ProfilePanel";
 import TokenAdmin from "@/components/TokenAdmin";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
@@ -24,6 +25,7 @@ export default async function SettingsPage() {
       </header>
 
       <div className="container">
+        <ProfilePanel />
         <DevicesPanel />
         {isOwner ? <SettingsForm /> : null}
         {isOwner ? <TokenAdmin /> : null}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<style>.shake { transform-origin: 64px 64px; animation: shake .4s ease-in-out infinite; }
+@keyframes shake { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.tear { animation: drip .8s ease-in infinite; }
+@keyframes drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+<defs><filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#g)" class="shake">
+  <circle cx="64" cy="64" r="46" fill="#ffd166"/>
+  <path d="M40 54 q8 -10 16 0 M72 54 q8 -10 16 0" fill="none" stroke="#2a1d00" stroke-width="6" stroke-linecap="round"/>
+  <path d="M38 70 h52 a26 26 0 0 1 -52 0 Z" fill="#2a1d00"/>
+  <path class="tear" d="M30 60 q-6 10 0 14 q6 -4 0 -14 Z M98 60 q-6 10 0 14 q6 -4 0 -14 Z" fill="#7cd4ff"/>
+</g>
+</svg>

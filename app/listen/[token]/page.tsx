@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AudioPlayer from "@/components/AudioPlayer";
 import { sql } from "@/lib/db";
+import { mediaUrl } from "@/lib/media";
 import type { Show, Episode } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -73,6 +74,7 @@ export default async function ListenPage({ params }: Params) {
 
       <div className="container">
         <div className="panel">
+          {show.cover_media_id ? <img className="cover-art" src={mediaUrl(show.cover_media_id) ?? undefined} alt={`${show.title} cover art`} /> : null}
           <h2>{show.title}</h2>
           <p className="muted" style={{ whiteSpace: "pre-wrap" }}>
             {show.description || "No description."}

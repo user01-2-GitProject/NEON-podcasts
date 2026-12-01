@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<style>.hand { transform-origin: 60px 104px; animation: wave 1.2s ease-in-out infinite; }
+@keyframes wave { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
+.w1, .w2 { animation: pulse 1.2s ease-in-out infinite; } .w2 { animation-delay: .3s; }
+@keyframes pulse { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+<defs><filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#g)" fill="none" stroke-linecap="round" stroke-width="7">
+  <path class="hand" d="M48 104 C34 92 30 74 36 58 L44 38 C46 32 54 34 53 40 L50 58 M50 58 L60 24 C62 18 70 20 69 26 L64 56 M64 56 L72 22 C74 16 82 18 81 24 L76 56 M76 56 L84 32 C86 26 94 28 92 34 L86 66 C84 86 76 100 64 106 Z" stroke="#5eead4"/>
+  <path class="w1" d="M100 26 q8 8 4 20" stroke="#7c9cff"/>
+  <path class="w2" d="M108 18 q14 14 6 34" stroke="#ff7ad9"/>
+</g>
+</svg>

@@ -14,6 +14,11 @@ export default auth(async (req) => {
   if (req.method === "GET" && /^\/api\/episodes\/[^/]+\/audio$/.test(pathname) && req.nextUrl.searchParams.has("feed")) {
     return NextResponse.next();
   }
+  // Public cover art appears on /listen and in RSS; the route itself requires a
+  // signed-in caller for profile pictures and chat images.
+  if (req.method === "GET" && /^\/api\/media\/[^/]+$/.test(pathname)) {
+    return NextResponse.next();
+  }
 
   const authorization = req.headers.get("authorization");
   if (pathname.startsWith("/api/") && authorization) {

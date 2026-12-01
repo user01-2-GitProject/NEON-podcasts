@@ -22,9 +22,18 @@ const xml = (value: string) => value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\
 
 export async function GET(req: Request, { params }: Params) {
   const { token } = await params;
-  const shows = (await sql`select * from shows where rss_token = ${token} limit 1`) as Show[];
+  const shows = (await sql`
+    select s.*, m.content_type as cover_content_type
+    from shows s left join media m on m.id = s.cover_media_id
+    where s.rss_token = ${token} limit 1
+  `) as (Show & { cover_content_type: string | null })[];
   const show = shows[0];
   if (!show) return new Response("Not found", { status: 404 });
+  // Apple Podcasts and Spotify only accept JPEG/PNG artwork, so GIF/WebP covers
+  // (shown in the app) fall back to the network cover in the feed.
+  const feedCover = show.cover_content_type === "image/png" || show.cover_content_type === "image/jpeg"
+    ? `/api/media/${show.cover_media_id}`
+    : "/podcast-cover.png";
 
   const episodes = (await sql`
     select e.id, e.title, e.show_notes, e.audio_url, e.byte_size,
@@ -61,7 +70,7 @@ export async function GET(req: Request, { params }: Params) {
     <description>${xml(description)}</description>
     <language>en-us</language>
     <itunes:author>${xml(show.title)}</itunes:author>
-    <itunes:image href="${xml(new URL("/podcast-cover.png", origin).href)}" />
+    <itunes:image href="${xml(new URL(feedCover, origin).href)}" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:summary>${xml(description)}</itunes:summary>
