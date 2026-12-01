@@ -1,4 +1,5 @@
 import { Directory, File, Paths } from "expo-file-system";
+import { Platform } from "react-native";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { absoluteUrl, type FeedEpisode } from "./api";
 
@@ -20,12 +21,14 @@ type DownloadsState = {
   remove: (episodeId: string) => void;
 };
 
-const dir = new Directory(Paths.document, "downloads");
-const indexFile = new File(dir, "index.json");
+// Offline files only exist on a phone; in the browser preview downloads are simply off.
+const ON_DEVICE = Platform.OS !== "web";
+const dir = ON_DEVICE ? new Directory(Paths.document, "downloads") : (null as unknown as Directory);
+const indexFile = ON_DEVICE ? new File(dir, "index.json") : (null as unknown as File);
 const fileFor = (episodeId: string) => new File(dir, `${episodeId.replace(/[^A-Za-z0-9_-]/g, "_")}.mp3`);
 
 function readIndex(): Record<string, DownloadedEpisode> {
-  if (!indexFile.exists) return {};
+  if (!ON_DEVICE || !indexFile.exists) return {};
   try {
     const parsed = JSON.parse(indexFile.textSync()) as Record<string, DownloadedEpisode>;
     // Drop entries whose file vanished (e.g. cleared by the OS or a reinstall).
@@ -36,6 +39,7 @@ function readIndex(): Record<string, DownloadedEpisode> {
 }
 
 function writeIndex(index: Record<string, DownloadedEpisode>) {
+  if (!ON_DEVICE) return;
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
   indexFile.writeSync(JSON.stringify(index));
 }
@@ -61,7 +65,7 @@ export function DownloadsProvider({ children }: { children: ReactNode }) {
 
   const download = useCallback(
     async (episode: FeedEpisode) => {
-      if (!episode.audio_url || indexRef.current[episode.id]) return;
+      if (!ON_DEVICE || !episode.audio_url || indexRef.current[episode.id]) return;
       setProgress((p) => (episode.id in p ? p : { ...p, [episode.id]: null }));
       try {
         if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
@@ -86,8 +90,10 @@ export function DownloadsProvider({ children }: { children: ReactNode }) {
 
   const remove = useCallback(
     (episodeId: string) => {
-      const file = fileFor(episodeId);
-      if (file.exists) file.delete();
+      if (ON_DEVICE) {
+        const file = fileFor(episodeId);
+        if (file.exists) file.delete();
+      }
       const { [episodeId]: _, ...rest } = indexRef.current;
       commit(rest);
     },
@@ -105,7 +111,7 @@ export function DownloadsProvider({ children }: { children: ReactNode }) {
 
   const localUri = useCallback((episodeId: string) => {
     const entry = indexRef.current[episodeId];
-    return entry && fileFor(episodeId).exists ? entry.uri : null;
+    return ON_DEVICE && entry && fileFor(episodeId).exists ? entry.uri : null;
   }, []);
 
   const downloads = Object.values(index).sort((a, b) => b.downloaded_at.localeCompare(a.downloaded_at));

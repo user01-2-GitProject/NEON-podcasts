@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "neon-app",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd mobile && REACT_NATIVE_PACKAGER_HOSTNAME=100.123.164.55 CI=1 EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL:-https://neon-podcasts-1074370921087.us-central1.run.app} npx expo start --port 8081"],
+      "port": 8081
+    }
+  ]
+}

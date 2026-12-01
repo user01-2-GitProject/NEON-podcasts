@@ -20,7 +20,7 @@ export default function Login() {
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
     iosClientId: GOOGLE_IOS_CLIENT_ID ?? "unset",
     androidClientId: GOOGLE_ANDROID_CLIENT_ID ?? "unset",
-    webClientId: GOOGLE_WEB_CLIENT_ID,
+    webClientId: GOOGLE_WEB_CLIENT_ID ?? "unset",
   });
 
   useEffect(() => {
