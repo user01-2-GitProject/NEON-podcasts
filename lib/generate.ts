@@ -146,6 +146,7 @@ export async function generateEpisode(
       episodeTitle: selection.plan?.title || undefined,
       recentEpisodes,
       neverSay: pronunciations.filter((p) => isNeverSay(p.term)).map((p) => ({ term: p.term, say_as: p.say_as })),
+      hosts: show.hosts || undefined,
     };
     let { result, model, inputTokens, outputTokens } = await generateScript(scriptArgs);
 

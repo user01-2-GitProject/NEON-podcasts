@@ -50,7 +50,7 @@ export default async function EditEpisodePage({
     <>
       <header className="topbar">
         <h1>
-          <span className="brand">NEON</span> Podcasts
+          <Link href="/"><span className="brand">NEON</span> Podcasts</Link>
         </h1>
         <Link href={`/shows/${episode.show_id}`} className="btn secondary">
           ← Back to {episode.show_title}

@@ -32,7 +32,7 @@ export default async function LiveSessionPage({ params }: { params: Promise<{ se
     <>
       <header className="topbar">
         <h1>
-          <span className="brand">NEON</span> Podcasts · Live
+          <Link href="/"><span className="brand">NEON</span> Podcasts</Link> · Live
         </h1>
         <Link href="/live" className="btn secondary">← Live sessions</Link>
         <ThemeToggle />

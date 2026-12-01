@@ -506,3 +506,105 @@ button.linklike {
   .tricky-row { grid-template-columns: 1fr auto; }
   .tricky-row .tricky-word { grid-column: 1 / -1; }
 }
+
+/* Newspaper-style home header (sticky) */
+.home-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg, #0a0a0a);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+
+/* Masthead inside header */
+.masthead {
+  text-align: left;
+  padding: 10px 16px 6px;
+}
+
+.masthead-headline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.masthead-line1 {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: clamp(1.2rem, 4vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.masthead-line2 {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: clamp(1.2rem, 4vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  padding-left: clamp(1.5rem, 6vw, 4rem);
+}
+
+.masthead-rule {
+  border: 0;
+  border-top: 2px solid var(--border, rgba(128,128,128,0.5));
+  width: 80%;
+  max-width: 560px;
+  margin: 10px auto 0;
+  opacity: 0.6;
+}
+
+/* Hard bottom rule under the entire header */
+.masthead-divider {
+  height: 2px;
+  background: var(--border, rgba(128,128,128,0.4));
+  margin: 0;
+}
+
+/* Two-row sticky category strip */
+.category-strip {
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.category-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.35));
+  background: var(--surface, rgba(128, 128, 128, 0.08));
+  color: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-decoration: none;
+  flex: 1;
+  max-width: 140px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.category-pill:hover,
+.category-pill:active {
+  transform: translateY(-1px);
+  border-color: var(--accent, currentColor);
+  background: var(--accent-dim, rgba(128,128,128,0.15));
+}
+
+.category-pill-live {
+  border-color: var(--accent, currentColor);
+  color: var(--accent, inherit);
+}

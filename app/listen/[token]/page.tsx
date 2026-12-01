@@ -66,7 +66,7 @@ export default async function ListenPage({ params }: Params) {
     <>
       <header className="topbar">
         <h1>
-          <span className="brand">NEON</span> Podcasts
+          <Link href="/"><span className="brand">NEON</span> Podcasts</Link>
         </h1>
         <Link href={`/feed/${token}`} className="btn secondary">
           RSS feed

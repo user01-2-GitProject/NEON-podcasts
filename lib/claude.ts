@@ -27,6 +27,9 @@ interface GenerateArgs {
   recentEpisodes?: { title: string; show_notes: string }[];
   /** Words never said on air, each with what to say instead (tricky words). */
   neverSay?: { term: string; say_as: string }[];
+  /** Show hosts. 2+ means a multi-host conversation: the script must be
+   * written as "Name: line" turns so each host reads in their own voice. */
+  hosts?: { name: string; voice: string }[];
 }
 
 export const RECENT_EPISODES = 5;
@@ -82,12 +85,27 @@ export function buildPrompt(args: GenerateArgs): { system: string; userText: str
         .join("\n\n")
     : "(No briefing documents were provided. Write a short general episode for the show.)";
 
-  const systemLines = [
-    "You are a podcast scriptwriter and producer.",
-    "You write a single-host, natural-sounding spoken-word script that will be read aloud by a text-to-speech engine.",
-    "Rules for the script field:",
-    "- Plain spoken prose only. No stage directions, no markdown, no bullet points, no headings, no speaker labels.",
-    "- Write it the way it should be spoken: full sentences, smooth transitions between segments.",
+  const hosts = (args.hosts || []).filter((h) => h.name?.trim());
+  const multiHost = hosts.length > 1;
+  const hostNames = hosts.map((h) => h.name.trim());
+
+  const systemLines = multiHost
+    ? [
+        "You are a podcast scriptwriter and producer.",
+        `You write a natural-sounding spoken-word conversation between ${hostNames.length} hosts (${hostNames.join(", ")}) that will be read aloud by a text-to-speech engine, each host in their own voice.`,
+        "Rules for the script field:",
+        `- Write it as labeled dialogue turns. Begin EVERY line with the speaker's name and a colon, then their spoken words, e.g. "${hostNames[0]}: ...". Use ONLY these exact names, spelled exactly: ${hostNames.join(", ")}.`,
+        "- Every line must start with one of those names and a colon; never write an unlabeled line, a stage direction, markdown, bullet points or headings. Alternate between the hosts like a real back-and-forth conversation.",
+        "- Write each turn the way it should be spoken: full sentences, smooth hand-offs between hosts.",
+      ]
+    : [
+        "You are a podcast scriptwriter and producer.",
+        "You write a single-host, natural-sounding spoken-word script that will be read aloud by a text-to-speech engine.",
+        "Rules for the script field:",
+        "- Plain spoken prose only. No stage directions, no markdown, no bullet points, no headings, no speaker labels.",
+        "- Write it the way it should be spoken: full sentences, smooth transitions between segments.",
+      ];
+  systemLines.push(
     "- Open with a brief intro that names the show, cover the briefing material as the body, and close with a short outro.",
     `- Aim for roughly ${args.targetMinutes} minute(s) of speech (about ${Math.round(
       args.targetMinutes * 150,
@@ -97,7 +115,7 @@ export function buildPrompt(args: GenerateArgs): { system: string; userText: str
     "- If the source material is thin or missing, build the episode from the show's title, description and style guidance using well-known background. Do not invent specific current events, prices, quotes or statistics.",
     "Rules for show_notes: concise markdown summary with a one-line hook and 3-6 bullet takeaways.",
     "Rules for title: a specific, engaging episode title of 3 to 10 words about this episode's main story. Don't include the show name, the word \"Episode\", an episode number, quotes or emojis, and no date unless the date is the point.",
-  ];
+  );
   const neverSay = (args.neverSay || []).filter((w) => w.term?.trim() && w.say_as?.trim());
   if (neverSay.length) {
     systemLines.push(

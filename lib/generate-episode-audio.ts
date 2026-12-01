@@ -20,10 +20,16 @@ export async function generateEpisodeAudio(episodeId: string, runId: string): Pr
     // simple character chunking. synthesize() still sub-chunks each unit for
     // the provider's own length limit.
     const hosts = episode.hosts ?? [];
-    const units: { text: string; voice: string | null }[] =
+    let units: { text: string; voice: string | null }[] =
       hosts.length > 1
         ? speakerRuns(episode.script, hosts)
         : chunkText(episode.script, 2500).map((text) => ({ text, voice: null }));
+    // A multi-host script with no "Name:" labels yields no speaker runs. Rather
+    // than crash on an empty array below, fall back to single-voice chunking so
+    // the episode still renders (in the show's default voice).
+    if (units.length === 0) {
+      units = chunkText(episode.script, 2500).map((text) => ({ text, voice: null }));
+    }
     const chunks = units;
     const existing = (await sql`
       select chunk_index, data, content_type, provider from episode_audio_chunks

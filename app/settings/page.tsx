@@ -20,7 +20,7 @@ export default async function SettingsPage() {
     <>
       <header className="topbar">
         <h1>
-          <span className="brand">NEON</span> Podcasts
+          <Link href="/"><span className="brand">NEON</span> Podcasts</Link>
         </h1>
         <Link href="/" className="btn secondary">
           ← All shows

@@ -38,16 +38,41 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <header className="topbar">
-        <h1><Link href="/"><span className="brand">NEON</span> Podcasts</Link></h1>
-        <nav className="home-nav" aria-label="Main navigation">
-          <Link href="/live" className="btn secondary">Live</Link>
-          <Link href="/browse" className="btn secondary">Browse</Link>
-          <Link href="/subscriptions" className="btn secondary">Following</Link>
-          {owner ? <Link href="/settings" className="btn secondary">Settings</Link> : null}
-          <SignOutButton />
+      <header className="home-header">
+        {/* Top bar: branding + account nav */}
+        <div className="topbar">
+          <h1><Link href="/"><span className="brand">NEON</span> Podcasts</Link></h1>
+          <nav className="home-nav" aria-label="Main navigation">
+            <Link href="/browse" className="btn secondary">Browse</Link>
+            <Link href="/subscriptions" className="btn secondary">Following</Link>
+            {owner ? <Link href="/settings" className="btn secondary">Settings</Link> : null}
+            <SignOutButton />
+          </nav>
+        </div>
+
+        {/* Newspaper masthead — two staggered lines */}
+        <div className="masthead">
+          <h2 className="masthead-headline">
+            <span className="masthead-line1">NEEDLESSLY ENGINEERED</span>
+            <span className="masthead-line2">ONLINE NETWORK</span>
+          </h2>
+        </div>
+
+        {/* Sticky category strip — 2 rows of 4 */}
+        <nav className="category-strip" aria-label="Categories">
+          <div className="category-row">
+            <Link href="/browse?category=news" className="category-pill">NEWS</Link>
+            <Link href="/browse?category=sports" className="category-pill">SPORTS</Link>
+            <Link href="/browse?category=tech" className="category-pill">TECH</Link>
+            <Link href="/browse?category=true-crime" className="category-pill">TRUE CRIME</Link>
+          </div>
+          <div className="category-row">
+            <Link href="/browse?category=entertainment" className="category-pill">ENTERTAINMENT</Link>
+            <Link href="/browse?category=comedy" className="category-pill">COMEDY</Link>
+            <Link href="/browse" className="category-pill">ALL</Link>
+          </div>
         </nav>
-        <ThemeToggle />
+        <div className="masthead-divider" />
       </header>
 
       <main className="container home-container">

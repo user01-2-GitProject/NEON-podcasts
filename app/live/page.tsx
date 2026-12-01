@@ -15,7 +15,7 @@ export default async function LivePage() {
     <>
       <header className="topbar">
         <h1>
-          <span className="brand">NEON</span> Podcasts · Live
+          <Link href="/"><span className="brand">NEON</span> Podcasts</Link> · Live
         </h1>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <Link href="/" className="btn secondary">All shows</Link>

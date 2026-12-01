@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { auth } from "@/auth";
@@ -22,7 +23,7 @@ export default async function EditShowPage({ params }: { params: Promise<{ id: s
     <>
       <header className="topbar">
         <h1>
-          <span className="brand">NEON</span> Podcasts
+          <Link href="/"><span className="brand">NEON</span> Podcasts</Link>
         </h1>
         <a href={`/shows/${id}`} className="btn secondary">
           ← Back to {rows[0].title}
