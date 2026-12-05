@@ -4,7 +4,8 @@ import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } fr
 import { DownloadButton } from "../../components";
 import { OfficialBadge } from "../../components/OfficialBadge";
 import { PlayerCard } from "../../components/Player";
-import { absoluteUrl, showByToken, type FeedEpisode } from "../../lib/api";
+import { showByToken, type FeedEpisode } from "../../lib/api";
+import { coverArt } from "../../lib/cover-art";
 import { displayFont } from "../../lib/fonts";
 import { usePlayer } from "../../lib/player";
 import { useTheme } from "../../lib/theme-context";
@@ -16,6 +17,8 @@ export default function ShowScreen() {
   const { data, error, refreshing, refresh } = useApi(load);
   const { play, current } = usePlayer();
   const { colors: c } = useTheme();
+  const show = data?.show;
+  const artwork = show && coverArt(show.title, show.is_official, show.image_url);
 
   return (
     <>
@@ -40,23 +43,14 @@ export default function ShowScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.accent} />}
         ListHeaderComponent={
           <>
-            {data?.show.image_url || data?.show.description ? (
+            {show && (artwork !== undefined || show.description) ? (
               <View style={styles.header}>
-                {data.show.image_url ? (
-                  <View style={styles.artWrap}>
-                    <Image source={{ uri: absoluteUrl(data.show.image_url) }} style={styles.art} accessibilityLabel={`${data.show.title} artwork`} />
-                    {data.show.is_official ? (
-                      <Image
-                        source={require("../../assets/neon-official.gif")}
-                        style={styles.stamp}
-                        accessibilityLabel="NEON official show"
-                      />
-                    ) : null}
-                  </View>
+                {artwork !== undefined ? (
+                  <Image source={artwork} style={styles.art} accessibilityLabel={`${show.title} artwork`} />
                 ) : null}
                 <Text style={[styles.showTitle, { color: c.heading, fontFamily: displayFont }]}>{data?.show.title ?? title ?? "Show"}</Text>
                 <View style={[styles.hairline, { backgroundColor: c.hairline }]} />
-                {data.show.description ? <Text style={[styles.desc, { color: c.muted }]}>{data.show.description}</Text> : null}
+                {show.description ? <Text style={[styles.desc, { color: c.muted }]}>{show.description}</Text> : null}
               </View>
             ) : null}
             {current ? <PlayerCard episode={current} /> : null}
@@ -79,9 +73,7 @@ export default function ShowScreen() {
 
 const styles = StyleSheet.create({
   header: { alignItems: "center", gap: 10, marginBottom: 10 },
-  artWrap: { position: "relative", width: 180, height: 180 },
-  art: { width: "100%", height: "100%", borderRadius: 12 },
-  stamp: { position: "absolute", width: "18%", height: "18%", right: "4%", bottom: "4%", resizeMode: "contain" },
+  art: { width: 180, height: 180, borderRadius: 12 },
   showTitle: { fontSize: 28, fontWeight: "600", textAlign: "center" },
   hairline: { height: 1, width: "70%" },
   desc: { alignSelf: "stretch", textAlign: "center" },
