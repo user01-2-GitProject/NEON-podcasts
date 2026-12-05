@@ -8,3 +8,7 @@ grep -vE '^\s*(#|$)' "${1:?dotenv file}" | grep -vE '^(VERCEL|NX_|TURBO_)' | whi
   printf '%s: "%s"\n' "$key" "$(printf '%s' "$val" | sed 's/\\/\\\\/g; s/"/\\"/g')"
 done
 echo 'AUTH_TRUST_HOST: "true"'
+# Cloud Run needs a longer outbound fetch timeout than the 60s code default
+# (lib/request-timeout.ts) or multi-host generation fails. --env-vars-file
+# replaces every env var on the service, so pin it here unless the dotenv sets it.
+grep -qE '^OUTBOUND_FETCH_TIMEOUT_MS=' "$1" || echo 'OUTBOUND_FETCH_TIMEOUT_MS: "180000"'
