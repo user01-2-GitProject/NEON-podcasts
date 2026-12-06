@@ -4,10 +4,11 @@ const { readFileSync } = require("node:fs");
 
 test("example ids drive the Browse chip and leave every other show alone", async () => {
   const lib = await import("../lib/example-shows.ts");
-  assert.equal(lib.EXAMPLE_SHOWS.length, 2);
+  assert.equal(lib.EXAMPLE_SHOWS.length, 3);
   assert.deepEqual(lib.EXAMPLE_SHOWS.map((s) => s.title), [
     "Sterling Reads the News",
     "Rarely Made History",
+    "Diamond Hands",
   ]);
   for (const show of lib.EXAMPLE_SHOWS) {
     assert.equal(lib.isExampleShow(show.id), true);
@@ -24,6 +25,7 @@ test("the wizard link follows the format: news brief by default, narrative essay
   const lib = await import("../lib/example-shows.ts");
   assert.equal(lib.exampleForFormat("news").key, "sterling-news");
   assert.equal(lib.exampleForFormat("history").key, "rarely-made-history");
+  assert.equal(lib.exampleForFormat("markets").key, "diamond-hands");
   assert.equal(lib.exampleForFormat(undefined).key, "sterling-news");
   assert.equal(
     lib.exampleListenPath(lib.exampleForFormat("history")),
@@ -62,12 +64,14 @@ test("seed data is built from the wizard example templates, not copied prose", a
     assert.equal(seed.episode.script, seed.episode.showNotes);
   }
 
-  const [news, history] = EXAMPLE_SHOWS.map((d) =>
+  const [news, history, markets] = EXAMPLE_SHOWS.map((d) =>
     buildExampleSeed(d, readFileSync(d.templatePath, "utf8"), bytes.length, "audio"),
   );
   assert.match(news.episode.showNotes, /news brief/);
   assert.match(history.episode.showNotes, /narrative essay/);
+  assert.match(markets.episode.showNotes, /markets/);
   assert.notEqual(news.show.description, history.show.description);
+  assert.notEqual(news.show.description, markets.show.description);
 });
 
 test("seedExamples is repeatable: same ids and one audio put per example per run", async () => {
@@ -94,14 +98,14 @@ test("seedExamples is repeatable: same ids and one audio put per example per run
   assert.deepEqual(first.map((s) => s.show.id), EXAMPLE_SHOWS.map((s) => s.id));
   const showInserts = calls.filter((c) => /insert into shows/.test(c.text));
   const episodeInserts = calls.filter((c) => /insert into episodes/.test(c.text));
-  assert.equal(showInserts.length, 4); // two examples, two runs
-  assert.equal(episodeInserts.length, 4);
+  assert.equal(showInserts.length, 6); // three examples, two runs
+  assert.equal(episodeInserts.length, 6);
   assert.ok(showInserts.every((c) => /on conflict \(id\) do update/.test(c.text)));
   assert.ok(episodeInserts.every((c) => /on conflict \(id\) do update/.test(c.text)));
   assert.ok(showInserts.every((c) => /is_active = false/.test(c.text)), "no scheduler runs");
   assert.deepEqual(puts.map((p) => p[0]), [
-    EXAMPLE_SHOWS[0].episodeId, EXAMPLE_SHOWS[1].episodeId,
-    EXAMPLE_SHOWS[0].episodeId, EXAMPLE_SHOWS[1].episodeId,
+    EXAMPLE_SHOWS[0].episodeId, EXAMPLE_SHOWS[1].episodeId, EXAMPLE_SHOWS[2].episodeId,
+    EXAMPLE_SHOWS[0].episodeId, EXAMPLE_SHOWS[1].episodeId, EXAMPLE_SHOWS[2].episodeId,
   ]);
   assert.ok(puts.every((p) => p[2] === "audio/mpeg"));
 });
