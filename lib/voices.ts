@@ -169,6 +169,87 @@ export const VOICE_CATALOG: CatalogVoice[] = RAW_VOICE_CATALOG.map((voice) => {
 // voice setting is "Free voices".
 export const DEFAULT_EDGE_VOICE = "en-US-AndrewNeural";
 
+// --- Cloned voices -----------------------------------------------------------
+//
+// Real NEON hosts whose true voices are Chatterbox clones, registered here
+// next to the stock catalog so the system knows who they are and their specs
+// can be edited in one place. A clone's id is a bare name ("cleo"), which
+// voiceSource() already treats as "a local cloned-voice name": generation
+// passes the name through to the app-wide provider.
+//
+// PROVIDER GAP: no app provider can actually call these clones yet. The
+// OpenAI provider does not know the name and falls back to the default voice
+// (lib/settings.ts); the local provider would pass the name to LOCAL_TTS_URL,
+// but nothing serves Chatterbox behind that endpoint today, and the Muse TTS
+// ids recorded below belong to the network's own production stack, which the
+// app has no route to at all. Until a Chatterbox endpoint exists, show specs
+// give these hosts the closest stock voice the app can call (the Diamond
+// Hands spec does the same for Sterling with "onyx") and this registry stays
+// the record of the true voice.
+
+export interface CloneVoice {
+  /** Bare cloned-voice name, as used in a show spec's hosts list. */
+  id: string;
+  host: string;
+  show: string;
+  role: string;
+  /** The stock voice the show spec uses until the clone itself is callable. */
+  specVoice: string;
+  engine: "chatterbox";
+  engineVersion: string;
+  /** Reference wav the clone speaks from, and where it lives. */
+  reference: string;
+  referenceWhere: string;
+  /** The host's network production voice id (Muse TTS), if they have one. */
+  museTtsId: string | null;
+  /** Network production speed, percent. */
+  speed: number;
+  settings: { exaggeration: number; cfgWeight: number; temperature: number };
+  notes: string;
+}
+
+export const CLONE_VOICES: CloneVoice[] = [
+  {
+    id: "cleo",
+    host: "Cleo",
+    show: "Rarely Make History",
+    role: "Storyteller",
+    specVoice: "ballad",
+    engine: "chatterbox",
+    engineVersion: "0.1.7",
+    reference: "cleo-ref.wav",
+    referenceWhere: "VPS production refs (~/neon/chatterbox/refs)",
+    museTtsId: "avocado_v2:vdc_6534",
+    speed: 100,
+    settings: { exaggeration: 0.5, cfgWeight: 0.5, temperature: 0.8 },
+    notes:
+      "Ear-approved clone (2026-12-05). The Muse TTS id is her network production voice; the clone is its match.",
+  },
+  {
+    id: "patrick",
+    host: "Patrick",
+    show: "Rarely Make History",
+    role: "Co-host, permanent since Episode 6",
+    specVoice: "echo",
+    engine: "chatterbox",
+    engineVersion: "0.1.7",
+    reference: "patrick-ref-stitched.wav",
+    referenceWhere: "VPS production refs (~/neon/chatterbox/refs)",
+    museTtsId: null,
+    speed: 100,
+    settings: { exaggeration: 0.5, cfgWeight: 0.5, temperature: 0.8 },
+    notes:
+      "Ear-approved clone (2026-12-05), and his only true voice: he has no Muse TTS voice of his own, and the stand-in id used for Episode 6 belongs to another host, so it is deliberately not registered as his. Pacing rule: keep his sentences split short.",
+  },
+];
+
+/** The cloned voice registered under a bare cloned-voice name, if any. */
+export function cloneVoice(id: string | null | undefined): CloneVoice | null {
+  const v = (id || "").trim().toLowerCase();
+  if (!v) return null;
+  return CLONE_VOICES.find((c) => c.id === v) ?? null;
+}
+
 // Which engine a show's voice id belongs to. Bare Edge names
 // ("en-GB-RyanNeural") count as Edge too, so a pasted name just works.
 export function voiceSource(voiceId: string | null | undefined): VoiceSource | null {
@@ -189,7 +270,11 @@ export function voiceName(voiceId: string): string {
 export function voiceLabel(voiceId: string | null | undefined): string {
   const v = (voiceId || "").trim();
   if (!v) return "Default voice";
-  return VOICE_CATALOG.find((c) => c.id === v || c.id === `edge:${v}`)?.label ?? "Custom voice";
+  const stock = VOICE_CATALOG.find((c) => c.id === v || c.id === `edge:${v}`)?.label;
+  if (stock) return stock;
+  const clone = cloneVoice(v);
+  if (clone) return `${clone.host} - cloned voice (${clone.show})`;
+  return "Custom voice";
 }
 
 // --- One-tap hosts -----------------------------------------------------------
