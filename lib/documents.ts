@@ -2,7 +2,9 @@
 // read: PDF, Word (.docx), text-like files, or a web page's HTML.
 // Errors are written for the person, not for us.
 
-export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024; // Vercel caps request bodies at ~4.5 MB.
+import { VERCEL_REQUEST_BODY_MAX_BYTES } from "@/lib/constants";
+
+export const MAX_DOCUMENT_BYTES = VERCEL_REQUEST_BODY_MAX_BYTES; // Vercel caps request bodies at ~4.5 MB.
 export const MAX_SOURCE_CHARS = 60_000;
 
 export type DocumentKind = "pdf" | "word" | "text" | "html" | "image" | "old-word" | "unknown";
