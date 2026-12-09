@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import GenreCarousel from "@/components/GenreCarousel";
+import UserAvatar from "@/components/UserAvatar";
 
 const BARE = ["/login", "/mobile-connect"];
 
@@ -21,7 +22,9 @@ export default function SiteHeader() {
           <span className="site-brand-eon">EON</span>
         </Link>
         <span className="site-header-spacer" />
-        <Link href="/profile" className="site-circle site-circle-profile" aria-label="Profile">N</Link>
+        <Link href="/profile" className="site-circle site-circle-profile" aria-label="Profile">
+          <UserAvatar size={32} className="site-circle-profile" />
+        </Link>
         <Link href="/settings" className="site-circle" aria-label="Settings">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3" />

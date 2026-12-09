@@ -19,6 +19,7 @@ export default async function SettingsPage() {
   if (!session?.user) redirect("/login?next=/settings");
   const isOwner = (session.user as { role?: string } | undefined)?.role === "owner";
   const name = session.user.name ?? session.user.email ?? "NEON Listener";
+  const image = session.user.image;
   const plan = "Free plan";
 
   return (
@@ -31,7 +32,12 @@ export default async function SettingsPage() {
       <main className="settings-body">
         {/* Profile row */}
         <div className="settings-profile">
-          <div className="settings-avatar">N</div>
+          {image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={image} alt="" referrerPolicy="no-referrer" className="settings-avatar" style={{ borderRadius: "50%", objectFit: "cover" }} />
+          ) : (
+            <div className="settings-avatar">{name.charAt(0).toUpperCase()}</div>
+          )}
           <div>
             <p className="settings-name">{name}</p>
             <p className="muted">{plan} · Your agent is offstage</p>

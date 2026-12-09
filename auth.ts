@@ -34,6 +34,7 @@ export const { handlers, auth } = NextAuth({
         token.sub = rows[0].id;
         token.email = email;
         token.role = role;
+        token.picture = (profile as { picture?: string })?.picture ?? null;
         return token;
       }
       if (user) token.role = (user as { role: string }).role;
