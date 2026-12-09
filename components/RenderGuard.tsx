@@ -53,8 +53,8 @@ export default function RenderGuard({
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        background: "var(--bg, #183341)",
-        color: "var(--text, #F9F2E2)",
+        background: "var(--bg)",
+        color: "var(--text)",
         padding: 24,
         textAlign: "center",
       }}
@@ -67,7 +67,7 @@ export default function RenderGuard({
         style={{
           margin: 0,
           fontSize: 16,
-          color: "var(--muted, #B9C3C5)",
+          color: "var(--muted)",
           maxWidth: 320,
           lineHeight: 1.5,
         }}
@@ -78,7 +78,7 @@ export default function RenderGuard({
         style={{
           marginTop: 16,
           fontSize: 14,
-          color: "var(--warn, #D9C79A)",
+          color: "var(--warn)",
           fontWeight: 600,
         }}
       >
@@ -88,8 +88,8 @@ export default function RenderGuard({
         .render-guard-spinner {
           width: 48px;
           height: 48px;
-          border: 4px solid var(--border, #36586A);
-          border-top-color: var(--accent, #D9C79A);
+          border: 4px solid var(--border);
+          border-top-color: var(--accent);
           border-radius: 50%;
           animation: render-guard-spin 0.9s linear infinite;
         }
