@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { estimateDurationSeconds } from "@/lib/tts";
+import { VERCEL_REQUEST_BODY_MAX_BYTES } from "@/lib/constants";
 
 const exec = promisify(execFile);
 export const DEFAULT_CROSSFADE_SECONDS = 0.08;
@@ -182,7 +183,7 @@ export async function spliceAudio({
       "-filter_complex", filter,
       "-map", "[out]", "-vn",
       "-c:a", "libmp3lame", "-b:a", "128k", "-f", "mp3", out,
-    ], { timeout: 300_000, maxBuffer: 4 * 1024 * 1024 });
+    ], { timeout: 300_000, maxBuffer: VERCEL_REQUEST_BODY_MAX_BYTES });
     return await readFile(out);
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);

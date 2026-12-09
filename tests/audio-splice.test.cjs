@@ -20,6 +20,9 @@ new Function("require", "exports", compiled)((name) => {
       },
     };
   }
+  if (name === "@/lib/constants") {
+    return { VERCEL_REQUEST_BODY_MAX_BYTES: 4 * 1024 * 1024 };
+  }
   throw new Error(`unexpected import: ${name}`);
 }, exportsObj);
 const {

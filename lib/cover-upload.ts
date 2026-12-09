@@ -2,7 +2,9 @@
 // upload route sits behind the owner check in middleware). Reads the size
 // straight from the PNG or JPEG header, so no image library is needed.
 
-export const COVER_MAX_BYTES = 4 * 1024 * 1024; // Vercel caps a request at 4.5 MB.
+import { VERCEL_REQUEST_BODY_MAX_BYTES } from "@/lib/constants";
+
+export const COVER_MAX_BYTES = VERCEL_REQUEST_BODY_MAX_BYTES; // Vercel caps a request at 4.5 MB.
 export const COVER_MIN_PX = 1400;
 export const COVER_MAX_PX = 3000;
 
