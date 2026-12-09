@@ -222,6 +222,20 @@ lib/                     # db, auth, claude, tts, generation orchestrator
 db/schema.sql           # schema (run via scripts/migrate.ts)
 ```
 
+## Documentation
+
+| File | Purpose |
+|------|---------|
+| [`docs/PLAN.md`](docs/PLAN.md) | Native App & Product Roadmap — phases, features, dependencies |
+| [`docs/PATH-TO-LAUNCH.md`](docs/PATH-TO-LAUNCH.md) | Pre-launch checklist (accounts, OAuth, EAS, legal, infra) |
+| [`docs/LAUNCH-PLAN.md`](docs/LAUNCH-PLAN.md) | Master Launch Plan — task list for agents, Jimmy/DECISION markers |
+| [`docs/show-spec.md`](docs/show-spec.md) | Canonical `show.md` schema — one schema, two front doors (file + form) |
+| [`docs/live-podcast-design.md`](docs/live-podcast-design.md) | Live sessions design — host, members, agents, turns |
+| [`docs/live-agents.md`](docs/live-agents.md) | Agent join guide — token auth, turn-taking, live session flow |
+| [`docs/launch-metadata.md`](docs/launch-metadata.md) | App Store / Play Console strings — tested by `launch-metadata.test.cjs` |
+| [`docs/mobile-bug-hunt-2026-11-27.md`](docs/mobile-bug-hunt-2026-11-27.md) | Mobile bug hunt notes (Rockefeller walk) |
+| [`docs/SKELETON-REVIEW.md`](docs/SKELETON-REVIEW.md) | Skeleton review of source tree (external audit) |
+
 ## Design rules (apply to every agent and contributor)
 
 - **Mobile first.** Design and check the phone view before anything else.
