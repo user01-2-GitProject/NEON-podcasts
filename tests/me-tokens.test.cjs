@@ -58,23 +58,29 @@ test("browser sign-in only hands tokens to Expo Go or the NEON app scheme", asyn
   assert.match(withToken("exp://h:8081/--/auth", "npt_abc"), /^exp:\/\/h:8081\/--\/auth\?token=npt_abc$/);
 });
 
-test("device token is minted for the caller as read_write", async () => {
+test("device token is minted for the caller as read_only", async () => {
   const { createMyDeviceToken } = await import("../lib/me-tokens.ts");
   const db = fakeSql();
   await createMyDeviceToken(db, USER, "a@x.com", "npt_x", "hash");
-  assert.deepEqual(db.calls[0].values, ["hash", "mobile:a@x.com", "read_write", USER]);
+  assert.deepEqual(db.calls[0].values, ["hash", "mobile:a@x.com", "read_only", USER]);
 });
 
 test("agent token is caller-scoped, labeled, and stores the token hash", async () => {
   const { createAgentToken } = await import("../lib/me-tokens.ts");
   const { tokenHash } = await import("../lib/api-tokens.ts");
-  const db = fakeSql([{ id: TOKEN, label: "agent:research", scope: "read_only" }]);
+  // First call returns the count (below cap), second returns the insert result.
+  let callIndex = 0;
+  const responses = [[{ n: 0 }], [{ id: TOKEN, label: "agent:research", scope: "read_only" }]];
+  const db = Object.assign(async (strings, ...values) => {
+    db.calls.push({ text: strings.join("?"), values });
+    return responses[callIndex++] || [];
+  }, { calls: [] });
   const raw = "npt_" + "a".repeat(64);
 
   const created = await createAgentToken(db, USER, "research", "read_only", () => raw);
 
   assert.deepEqual(created, { id: TOKEN, label: "agent:research", scope: "read_only", token: raw });
-  assert.deepEqual(db.calls[0].values, [await tokenHash(raw), "agent:research", "read_only", USER]);
+  assert.deepEqual(db.calls[1].values, [await tokenHash(raw), "agent:research", "read_only", USER]);
 });
 
 test("agent token input rejects invalid labels and scopes", async () => {

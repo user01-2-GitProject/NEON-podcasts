@@ -6,11 +6,10 @@ import {
   SETTING_KEYS,
   type LlmProvider,
 } from "@/lib/settings";
+import { clientIp, settingsLimiter, rateLimitResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
-// Returns the current, effective LLM settings. The raw OpenRouter key is NEVER
-// returned — only whether one is set, where it comes from, and a masked hint.
 export async function GET() {
   const s = await getSettings();
 
@@ -36,6 +35,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const rl = rateLimitResponse(settingsLimiter.hit(clientIp(req)));
+  if (rl) return rl;
   const body = await req.json().catch(() => ({}));
 
   const updates: Record<string, string | null> = {};

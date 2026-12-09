@@ -84,7 +84,7 @@ export async function exchangeGoogleIdToken(opts: {
   const token = genToken();
   await db`
     insert into api_tokens (token_hash, label, scope, created_by)
-    values (${await tokenHash(token)}, ${"mobile:" + email}, ${"read_write"}, ${userId})
+    values (${await tokenHash(token)}, ${"mobile:" + email}, ${"read_only"}, ${userId})
   `;
 
   return { status: 200, body: { token, email, role: storedRole } };

@@ -3,10 +3,13 @@ import { auth } from "@/auth";
 import { sql } from "@/lib/db";
 import { currentUserId } from "@/lib/me";
 import { createAgentToken, listMyTokens, parseAgentTokenInput, revokeAllMyTokens } from "@/lib/me-tokens";
+import { clientIp, tokenCreateLimiter, rateLimitResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  const rl = rateLimitResponse(tokenCreateLimiter.hit(clientIp(req)));
+  if (rl) return rl;
   const session = await auth();
   const email = session?.user?.email;
   if (typeof email !== "string" || email.length === 0) {
@@ -20,7 +23,15 @@ export async function POST(req: Request) {
   const input = parseAgentTokenInput(await req.json().catch(() => null));
   if (!input) return NextResponse.json({ error: "Give the device a name and pick read-only or read-write." }, { status: 400 });
 
-  const token = await createAgentToken(sql, userId, input.label, input.scope);
+  let token;
+  try {
+    token = await createAgentToken(sql, userId, input.label, input.scope);
+  } catch (err) {
+    if (err instanceof Error && err.message.includes("too many")) {
+      return NextResponse.json({ error: err.message }, { status: 409 });
+    }
+    throw err;
+  }
   return NextResponse.json(token, {
     status: 201,
     headers: { "Cache-Control": "no-store" },

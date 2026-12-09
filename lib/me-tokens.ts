@@ -21,6 +21,8 @@ export function parseAgentTokenInput(body: unknown): { label: string; scope: Api
   return { label, scope: input.scope };
 }
 
+const MAX_TOKENS_PER_USER = 20;
+
 export async function createAgentToken(
   db: SqlFn,
   userId: string,
@@ -28,6 +30,13 @@ export async function createAgentToken(
   scope: ApiTokenScope,
   genToken: () => string = newApiToken,
 ): Promise<{ id: string; label: string; scope: ApiTokenScope; token: string }> {
+  const count = (await db`
+    select count(*)::int as n from api_tokens
+    where created_by = ${userId} and revoked_at is null
+  `) as { n: number }[];
+  if (count[0].n >= MAX_TOKENS_PER_USER) {
+    throw new Error("You have too many active tokens. Revoke one before creating another.");
+  }
   const token = genToken();
   const storedLabel = "agent:" + label;
   const rows = (await db`
@@ -93,7 +102,7 @@ export function withToken(redirect: string, token: string): string {
   return url.toString();
 }
 
-// Mint a read_write token for the caller's own device ("Sign in with browser").
+// Mint a read_only token for the caller's own device ("Sign in with browser").
 export async function createMyDeviceToken(
   db: SqlFn,
   userId: string,
@@ -103,6 +112,6 @@ export async function createMyDeviceToken(
 ): Promise<void> {
   await db`
     insert into api_tokens (token_hash, label, scope, created_by)
-    values (${hash}, ${"mobile:" + email}, ${"read_write"}, ${userId})
+    values (${hash}, ${"mobile:" + email}, ${"read_only"}, ${userId})
   `;
 }

@@ -57,7 +57,7 @@ export async function GET(req: Request, { params }: Params) {
     where key in ('rss_owner_name', 'rss_owner_email', 'rss_author', 'rss_category', 'rss_explicit')
   `) as FeedSetting[];
   const settings = Object.fromEntries(settingRows.map(({ key, value }) => [key, value || ""]));
-  const ownerEmail = settings.rss_owner_email || process.env.OWNER_EMAILS?.split(",")[0]?.trim() || "";
+  const ownerEmail = settings.rss_owner_email || "podcasts@needlesslyengineeredonlinenetwork.com";
   const ownerName = settings.rss_owner_name || show.title;
   const author = settings.rss_author || show.title;
   const category = VALID_CATEGORIES.has(settings.rss_category) ? settings.rss_category : "Technology";

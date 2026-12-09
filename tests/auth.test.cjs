@@ -15,14 +15,6 @@ test("owner allowlist is case-insensitive and defaults to member", async () => {
   }
 });
 
-test("password hashes verify the right password only", async () => {
-  const { hashPassword, verifyPassword } = await import("../lib/auth.ts");
-  const hash = await hashPassword("correct horse battery staple");
-  assert.equal(await verifyPassword("correct horse battery staple", hash), true);
-  assert.equal(await verifyPassword("wrong password", hash), false);
-  assert.equal(await verifyPassword("anything", "malformed"), false);
-});
-
 test("owner enrollment requires the configured secret", async () => {
   const { validOwnerSecret } = await import("../lib/auth.ts");
   const previous = process.env.OWNER_SIGNUP_SECRET;

@@ -61,7 +61,7 @@ test("rejects when tokeninfo returns null (invalid token)", async () => {
   assert.equal(res.status, 401);
 });
 
-test("mints a read_write token and upserts the user on a valid id_token", async () => {
+test("mints a read_only token and upserts the user on a valid id_token", async () => {
   const { exchangeGoogleIdToken } = await import("../lib/mobile-auth.ts");
   const db = fakeSql([[{ id: "user-123", role: "member" }], []]);
   const res = await exchangeGoogleIdToken({
@@ -79,8 +79,8 @@ test("mints a read_write token and upserts the user on a valid id_token", async 
   assert.match(db.calls[0].text, /insert into users/);
   assert.match(db.calls[0].text, /on conflict/);
   assert.match(db.calls[1].text, /insert into api_tokens/);
-  // token stored as a hash, scope read_write, label mobile:<email>
-  assert.ok(db.calls[1].values.includes("read_write"));
+  // token stored as a hash, scope read_only, label mobile:<email>
+  assert.ok(db.calls[1].values.includes("read_only"));
   assert.ok(db.calls[1].values.includes("mobile:a@x.com"));
   assert.ok(db.calls[1].values.includes("user-123"));
 });

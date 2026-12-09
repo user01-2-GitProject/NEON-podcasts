@@ -7,6 +7,7 @@ import { friendlyGenerateError, sanitizeError } from "@/lib/errors";
 import { checkGeneration } from "@/lib/limits";
 import { captureServerException } from "@/sentry.server.config";
 import { runGenerationInBackground } from "@/lib/run-generation";
+import { clientIp, generateLimiter, rateLimitResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 // Script generation runs in the background; TTS uses the longer audio route.
@@ -15,6 +16,8 @@ export const maxDuration = 300;
 type Params = { params: Promise<{ id: string }> };
 
 export async function POST(req: Request, { params }: Params) {
+  const rl = rateLimitResponse(generateLimiter.hit(clientIp(req)));
+  if (rl) return rl;
   const { id } = await params;
   const caller = await currentCaller({ session: await auth(), authHeader: req.headers.get("authorization"), db: sql });
   if (!caller) return NextResponse.json({ error: "Please sign in first." }, { status: 401 });

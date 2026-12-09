@@ -5,18 +5,16 @@ import { applyPronunciations } from "@/lib/pronounce";
 import { getStorage } from "@/lib/storage";
 import { synthesize } from "@/lib/tts";
 import type { Pronunciation } from "@/lib/types";
+import { clientIp, narrateLimiter, rateLimitResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
 type Params = { params: Promise<{ id: string }> };
 
-// "Make audio": voice an episode that has a script but no audio yet (for
-// example when the voice step failed during generation). With {"redo": true}
-// it replaces existing audio, e.g. after the show's voice was changed.
-// Owner-only, like every non-GET /api route (middleware). Publishes, as auto
-// narration does.
 export async function POST(req: Request, { params }: Params) {
+  const rl = rateLimitResponse(narrateLimiter.hit(clientIp(req)));
+  if (rl) return rl;
   const { id } = await params;
   const body = (await req.json().catch(() => ({}))) as { redo?: unknown };
   const redo = body?.redo === true;

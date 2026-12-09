@@ -148,6 +148,11 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "That file is empty. Pick another one." }, { status: 400 });
   }
 
+  const allowedAudio = ["audio/mpeg", "audio/mp3", "audio/mp4", "audio/wav", "audio/ogg", "audio/aac", "audio/flac", "audio/x-m4a", "audio/webm"];
+  if (!contentType.startsWith("audio/") || !allowedAudio.includes(contentType.split(";")[0].trim())) {
+    return NextResponse.json({ error: "Only audio files are accepted (mp3, wav, ogg, aac, flac, m4a)." }, { status: 400 });
+  }
+
   const storage = getStorage();
   await storage.put(id, bytes, contentType);
   const audioPath = storage.url(id);
