@@ -51,3 +51,25 @@ export function clientIp(req: Request): string {
   }
   return req.headers.get("x-real-ip")?.trim() || "unknown";
 }
+
+// Shared limiters for expensive/sensitive mutation routes.
+// In-memory per container — not a hard wall, but slows down abuse.
+export const generateLimiter = createRateLimiter({ limit: 10, windowMs: 60_000 });
+export const narrateLimiter = createRateLimiter({ limit: 10, windowMs: 60_000 });
+export const settingsLimiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
+export const deleteLimiter = createRateLimiter({ limit: 3, windowMs: 60_000 });
+export const tokenCreateLimiter = createRateLimiter({ limit: 10, windowMs: 60_000 });
+
+export function rateLimitResponse(result: RateLimitResult): Response | null {
+  if (result.ok) return null;
+  return new Response(
+    JSON.stringify({ error: "Too many requests. Please wait a moment." }),
+    {
+      status: 429,
+      headers: {
+        "Content-Type": "application/json",
+        "Retry-After": String(result.retryAfterSeconds),
+      },
+    },
+  );
+}

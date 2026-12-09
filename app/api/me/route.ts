@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { sql, getSql } from "@/lib/db";
 import { accountDeletionBlock, deleteAccount } from "@/lib/account";
 import { currentCaller } from "@/lib/current-user";
+import { clientIp, deleteLimiter, rateLimitResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -20,6 +21,8 @@ export async function GET(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const rl = rateLimitResponse(deleteLimiter.hit(clientIp(req)));
+  if (rl) return rl;
   const caller = await currentCaller({
     session: await auth(),
     authHeader: req.headers.get("authorization"),

@@ -3,10 +3,13 @@ import { auth } from "@/auth";
 import { sql } from "@/lib/db";
 import { currentUserId } from "@/lib/me";
 import { createAgentToken, listMyTokens, parseAgentTokenInput, revokeAllMyTokens } from "@/lib/me-tokens";
+import { clientIp, tokenCreateLimiter, rateLimitResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  const rl = rateLimitResponse(tokenCreateLimiter.hit(clientIp(req)));
+  if (rl) return rl;
   const session = await auth();
   const email = session?.user?.email;
   if (typeof email !== "string" || email.length === 0) {
