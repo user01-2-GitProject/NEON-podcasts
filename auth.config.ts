@@ -6,7 +6,12 @@ export default {
   providers: [],
   callbacks: {
     session({ session, token }) {
-      session.user = { ...session.user, email: token.email, role: token.role } as typeof session.user;
+      session.user = {
+        ...session.user,
+        email: token.email,
+        role: token.role,
+        image: (token.picture as string) ?? null,
+      } as typeof session.user;
       return session;
     },
   },

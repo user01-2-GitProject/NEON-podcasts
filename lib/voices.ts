@@ -158,12 +158,13 @@ export const OPENAI_CATALOG: CatalogVoice[] = OPENAI_VOICE_OPTIONS.map((v) => ({
 // engine and character names; ids remain stable for storage and TTS routing.
 const RAW_VOICE_CATALOG: CatalogVoice[] = [...EDGE_VOICES, ...KOKORO_VOICES, ...OPENAI_CATALOG];
 const voiceGroupCounts = new Map<string, number>();
-export const VOICE_CATALOG: CatalogVoice[] = RAW_VOICE_CATALOG.map((voice) => {
+const UNSORTED_VOICE_CATALOG: CatalogVoice[] = RAW_VOICE_CATALOG.map((voice) => {
   const group = `${voice.accent} ${voice.gender === "man" ? "male" : "female"}`;
   const number = (voiceGroupCounts.get(group) ?? 0) + 1;
   voiceGroupCounts.set(group, number);
   return { ...voice, label: `${group} ${number}` };
 });
+export const VOICE_CATALOG: CatalogVoice[] = UNSORTED_VOICE_CATALOG.slice().sort((a, b) => a.label.localeCompare(b.label));
 
 // The free voice a show falls back to when no voice is set and the app's
 // voice setting is "Free voices".

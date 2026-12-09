@@ -12,7 +12,7 @@ import { NavIcon, type NavIconName } from "./NavIcon";
 // LIVE is the big circle in the middle, Create sits at the far right.
 const NAV: { href: "/" | "/browse" | "/live" | "/downloads" | "/create"; label: string; icon: NavIconName | null }[] = [
   { href: "/", label: "Home", icon: "home" },
-  { href: "/browse", label: "Search", icon: "search" },
+  { href: "/browse", label: "Browse", icon: "browse" },
   { href: "/live", label: "LIVE", icon: null },
   { href: "/downloads", label: "Library", icon: "library" },
   { href: "/create", label: "Create", icon: "create" },
