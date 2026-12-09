@@ -84,6 +84,7 @@ export default function ShowWizard() {
   const progress = step ? wizardProgress(step.id) : { current: 1, total: 1 };
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     firstInput.current?.focus();
   }, [clampedIdx, step?.id, reviewing]);
 
