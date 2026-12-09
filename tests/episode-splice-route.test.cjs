@@ -20,7 +20,7 @@ const estimateDurationSeconds = (script) => {
   const words = script.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round((words / 150) * 60));
 };
-const helpers = load("lib/audio-splice.ts", { "@/lib/tts": { estimateDurationSeconds } });
+const helpers = load("lib/audio-splice.ts", { "@/lib/tts": { estimateDurationSeconds }, "@/lib/constants": { VERCEL_REQUEST_BODY_MAX_BYTES: 4 * 1024 * 1024 } });
 
 const EPISODE = {
   id: "ep-1",
