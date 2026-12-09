@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
 import type { Show, Briefing, Episode, Run, Pronunciation } from "@/lib/types";
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { artworkPath } from "@/lib/cover";
 import BriefingsPanel from "@/components/BriefingsPanel";
 import GeneratePanel from "@/components/GeneratePanel";
 import SteeringPanel from "@/components/SteeringPanel";
@@ -16,6 +19,44 @@ import "./show-detail.css";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+async function getShowMetadata(id: string): Promise<{ title: string; description: string; image: string } | null> {
+  const shows = (await sql`select * from shows where id = ${id} and is_active limit 1`) as Show[];
+  const show = shows[0];
+  if (!show) return null;
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "https";
+  const art = artworkPath(show);
+  const image = host && art.startsWith("/") ? `${proto}://${host}${art}` : art;
+  return {
+    title: show.title,
+    description: show.description ?? "NEON Podcast",
+    image,
+  };
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const meta = await getShowMetadata(id);
+  if (!meta) return {};
+  return {
+    title: meta.title,
+    description: meta.description,
+    openGraph: {
+      title: meta.title,
+      description: meta.description,
+      type: "website",
+      images: [{ url: meta.image, alt: `${meta.title} artwork` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: meta.title,
+      description: meta.description,
+      images: [meta.image],
+    },
+  };
+}
 
 export default async function ShowPage({
   params,
