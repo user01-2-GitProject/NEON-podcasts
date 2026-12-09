@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { NarrationMode } from "@/lib/types";
 import { makeEpisodeAudio, pollRun, readJson } from "@/components/generation-client";
+import RenderGuard from "@/components/RenderGuard";
 
 export default function GeneratePanel({
   showId,
@@ -71,8 +72,11 @@ export default function GeneratePanel({
     }
   }
 
+  const rendering = busy && !!runId;
+
   return (
     <div className="panel">
+      <RenderGuard active={rendering} progress={progress} />
       <h2>Make an episode</h2>
       <p className="muted">
         Writes a script from your show and its source material, then reads it aloud for you (or gives you the
