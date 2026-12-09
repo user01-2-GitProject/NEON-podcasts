@@ -88,7 +88,7 @@ test("the app shell matches the mockup", () => {
   const read = (p) => readFileSync(p, "utf8");
   const tabs = read("mobile/components/AppChrome.tsx");
   const labels = [...tabs.matchAll(/\{ href: "[a-z/]+", label: "([A-Za-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(labels, ["Home", "Search", "LIVE", "Library", "Create"]);
+  assert.deepEqual(labels, ["Home", "Browse", "LIVE", "Library", "Create"]);
   assert.match(tabs, /<MiniPlayer \/>[\s\S]*styles\.nav/);
   // Footer + profile circle on every page; Settings only reachable via Profile.
   assert.match(read("mobile/app/(tabs)/_layout.tsx"), /tabBar=\{\(\) => <Footer \/>\}/);
