@@ -80,7 +80,7 @@ export default function VideoClipCreator({
             />
             Vertical (9:16)
           </label>
-          <span style={{ margin: "0 8px", color: "#555" }}>|</span>
+          <span style={{ margin: "0 8px", color: "var(--muted)" }}>|</span>
           <label style={{ display: "flex", gap: 4, alignItems: "center" }}>
             <input
               type="radio"
@@ -115,12 +115,12 @@ export default function VideoClipCreator({
         </div>
 
         {busy ? (
-          <div style={{ background: "#222", borderRadius: 4, height: 6, overflow: "hidden" }}>
+          <div style={{ background: "var(--border)", borderRadius: 4, height: 6, overflow: "hidden" }}>
             <div
               style={{
                 width: `${progress}%`,
                 height: "100%",
-                background: "#fff",
+                background: "var(--text)",
                 transition: "width 0.3s",
               }}
             />
