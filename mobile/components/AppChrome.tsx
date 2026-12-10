@@ -8,6 +8,7 @@ import { MiniPlayer } from "../components";
 import { useTheme } from "../lib/theme-context";
 import { themes } from "../lib/theme";
 import { NavIcon, type NavIconName } from "./NavIcon";
+import { useUserProfile } from "../lib/user-profile";
 
 // LIVE is the big circle in the middle, Create sits at the far right.
 const NAV: { href: "/" | "/browse" | "/live" | "/downloads" | "/create"; label: string; icon: NavIconName | null }[] = [
@@ -63,19 +64,25 @@ export function Footer() {
 // The profile circle. Opens the Profile page (where Settings lives).
 export function ProfileCircle({ size = 36 }: { size?: number }) {
   const { colors: c } = useTheme();
+  const { user, avatarUri } = useUserProfile();
   const router = useRouter();
   const path = usePathname();
+  const initial = (user?.display_name ?? user?.email ?? "N").charAt(0).toUpperCase();
   return (
     <Pressable
       onPress={() => {
         if (path !== "/profile") router.push("/profile");
       }}
       hitSlop={6}
-      style={[styles.profile, { width: size, height: size, borderRadius: size / 2, backgroundColor: c.hairline }]}
+      style={[styles.profile, { width: size, height: size, borderRadius: size / 2, backgroundColor: c.hairline, overflow: "hidden" }]}
       accessibilityRole="button"
       accessibilityLabel="Profile"
     >
-      <Text style={styles.profileText}>N</Text>
+      {avatarUri ? (
+        <Image source={{ uri: avatarUri }} style={{ width: size, height: size, borderRadius: size / 2 }} />
+      ) : (
+        <Text style={styles.profileText}>{initial}</Text>
+      )}
     </Pressable>
   );
 }

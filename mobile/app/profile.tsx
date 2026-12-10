@@ -1,33 +1,14 @@
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { api, fetchAuthImage, type Me } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/theme-context";
+import { useUserProfile } from "../lib/user-profile";
 
 export default function Profile() {
   const { colors: c } = useTheme();
-  const { token, signOut } = useAuth();
+  const { signOut } = useAuth();
   const router = useRouter();
-
-  const [user, setUser] = useState<Me | null>(null);
-  const [avatarUri, setAvatarUri] = useState<string | null>(null);
-
-  const loadProfile = useCallback(async () => {
-    if (!token) return;
-    try {
-      const me = await api.me(token);
-      setUser(me);
-      if (me.avatar_url) {
-        const uri = await fetchAuthImage(token, me.avatar_url);
-        setAvatarUri(uri);
-      }
-    } catch {
-      // Profile is non-critical; the page still works with the fallback.
-    }
-  }, [token]);
-
-  useEffect(() => { loadProfile(); }, [loadProfile]);
+  const { user, avatarUri } = useUserProfile();
 
   const initial = (user?.display_name ?? user?.email ?? "N").charAt(0).toUpperCase();
 

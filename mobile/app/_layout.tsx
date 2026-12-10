@@ -10,6 +10,7 @@ import { DownloadsProvider } from "../lib/downloads";
 import { PlayerProvider } from "../lib/player";
 import { registerPushToken } from "../lib/push";
 import { useTheme, ThemeProvider } from "../lib/theme-context";
+import { UserProfileProvider } from "../lib/user-profile";
 
 function AuthGate() {
   const { token, loading } = useAuth();
@@ -79,11 +80,13 @@ export default function RootLayout() {
       <ThemeProvider>
         <AuthProvider>
           <PushRegistration />
-          <DownloadsProvider>
-            <PlayerProvider>
-              <AuthGate />
-            </PlayerProvider>
-          </DownloadsProvider>
+          <UserProfileProvider>
+            <DownloadsProvider>
+              <PlayerProvider>
+                <AuthGate />
+              </PlayerProvider>
+            </DownloadsProvider>
+          </UserProfileProvider>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
