@@ -3,10 +3,9 @@ import { useCallback } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { ErrorBanner, ListMessage } from "../../components";
 import { api, type LiveSession } from "../../lib/api";
-import { colors } from "../../lib/theme";
+import { useTheme } from "../../lib/theme-context";
 import { useApi } from "../../lib/useApi";
 
-// The list route returns metadata only; presence is on each session detail.
 type SessionRow = LiveSession & { participant_count: number | null };
 
 function statusLabel(status: LiveSession["status"]): string {
@@ -24,17 +23,17 @@ export default function LiveSessions() {
           const detail = await api.getLiveSession(token, session.id);
           return { ...session, participant_count: detail.participants.length };
         } catch {
-          // The count is optional; a failed detail fetch shouldn't hide the row.
           return { ...session, participant_count: null };
         }
       }),
     );
   }, []);
   const { data, error, refreshing, refresh, token } = useApi(load);
+  const { colors } = useTheme();
 
   if (!token) {
     return (
-      <View style={styles.screen}>
+      <View style={[styles.screen, { backgroundColor: colors.bg }]}>
         <ListMessage message="Sign in to see live sessions." />
       </View>
     );
@@ -49,33 +48,33 @@ export default function LiveSessions() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} />}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text style={styles.intro}>Scheduled and live podcasts. Open one to join the room.</Text>
+          <Text style={[styles.intro, { color: colors.muted }]}>Scheduled and live podcasts. Open one to join the room.</Text>
           {error && data && data.length > 0 ? (
-            <ErrorBanner message="Couldn't refresh. Showing the last load." onRetry={() => void refresh()} />
+            <ErrorBanner message="Couldn\u2019t refresh. Showing the last load." onRetry={() => void refresh()} />
           ) : null}
         </View>
       }
       ListEmptyComponent={
         <ListMessage
-          message={error ? "Couldn't load live sessions." : data ? "No live sessions right now." : "Loading sessions…"}
+          message={error ? "Couldn\u2019t load live sessions." : data ? "No live sessions right now." : "Loading sessions\u2026"}
           detail={error ?? (data ? "Check back soon." : undefined)}
           onRetry={error ? () => void refresh() : undefined}
         />
       }
       renderItem={({ item: session }) => (
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
           <Link
             href={{ pathname: "/live/[id]", params: { id: session.id, title: session.title } }}
             asChild
           >
             <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`Open ${session.title}`}>
-              <Text style={styles.title} numberOfLines={2}>{session.title}</Text>
+              <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>{session.title}</Text>
               <View style={styles.metaRow}>
-                <Text style={[styles.tag, session.status === "live" && styles.liveTag]}>
+                <Text style={[styles.tag, { color: colors.muted }, session.status === "live" && { color: colors.accent }]}>
                   {statusLabel(session.status)}
                 </Text>
-                <Text style={styles.meta}>{participantLabel(session.participant_count)}</Text>
-                <Text style={styles.meta}>· max {session.max_participants}</Text>
+                <Text style={[styles.meta, { color: colors.muted }]}>{participantLabel(session.participant_count)}</Text>
+                <Text style={[styles.meta, { color: colors.muted }]}>\u00b7 max {session.max_participants}</Text>
               </View>
             </Pressable>
           </Link>
@@ -86,18 +85,17 @@ export default function LiveSessions() {
 }
 
 function participantLabel(count: number | null): string {
-  if (count === null) return "participants —";
+  if (count === null) return "participants \u2014";
   return `${count} participant${count === 1 ? "" : "s"}`;
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
+  screen: { flex: 1 },
   header: { gap: 6, marginBottom: 4 },
-  intro: { color: colors.muted },
-  card: { backgroundColor: colors.card, padding: 14, borderRadius: 10 },
-  title: { color: colors.text, fontWeight: "600", fontSize: 16 },
+  intro: {},
+  card: { padding: 14, borderRadius: 10 },
+  title: { fontWeight: "600", fontSize: 16 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" },
-  tag: { color: colors.muted, fontSize: 12, fontWeight: "700" },
-  liveTag: { color: colors.accent },
-  meta: { color: colors.muted, fontSize: 12 },
+  tag: { fontSize: 12, fontWeight: "700" },
+  meta: { fontSize: 12 },
 });
