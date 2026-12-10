@@ -246,3 +246,117 @@ function Feature({ image, title, subtitle, live, onPress }: {
   return (
     <Pressable onPress={onPress} style={styles.feature} accessibilityRole="button" accessibilityLabel={`${live ? "Live: " : ""}${title}, ${subtitle}`}>
       {image ? <Image source={art(image)} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+      {live ? (
+        <View style={[styles.badge, { backgroundColor: themes.dark.live }]}>
+          <Text style={styles.badgeText}>LIVE</Text>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+
+function HeroCard({ show, colors: c, onOpen }: { show: HomeShow; colors: ThemeColors; onOpen: (id: string) => void }) {
+  return (
+    <Pressable onPress={() => onOpen(show.id)} accessibilityRole="button" accessibilityLabel={show.title}>
+      <Image source={art(show.image_url)} style={styles.heroArt} />
+      <Text style={[styles.tileTitle, { color: c.text }]}>{show.title}</Text>
+    </Pressable>
+  );
+}
+
+function WordCard({ word, onPlay }: {
+  word: { word: string; show: HomeShow; episode: HomeEpisode };
+  onPlay: (episode: HomeEpisode) => void;
+}) {
+  return (
+    <Pressable
+      onPress={() => onPlay(word.episode)}
+      style={[styles.section, { backgroundColor: SLATE.bg }]}
+      accessibilityRole="button"
+      accessibilityLabel={`Play ${word.episode.title}`}
+    >
+      <Text style={[styles.word, { color: SLATE.text, fontFamily: displayFont }]} numberOfLines={1} adjustsFontSizeToFit>
+        {word.word}
+      </Text>
+      <View style={[styles.rule, { backgroundColor: SLATE.hairline }]} />
+      <Text style={{ color: SLATE.text }}>{word.show.description ?? word.episode.title}</Text>
+    </Pressable>
+  );
+}
+
+function PlayCircle({ colors: c, label, onPress }: { colors: ThemeColors; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[styles.playCircle, { backgroundColor: c.hairline }]} accessibilityRole="button" accessibilityLabel={label}>
+      <View style={styles.triangle} />
+    </Pressable>
+  );
+}
+
+function EpisodeRow({ episode, number, colors: c, onPlay }: { episode: HomeEpisode; number?: number; colors: ThemeColors; onPlay: () => void }) {
+  return (
+    <View style={[styles.row, { borderBottomColor: c.border }]}>
+      {number ? (
+        <Text style={[styles.number, { color: c.hairline, fontFamily: displayFont }]}>{number}</Text>
+      ) : (
+        <Image source={art(episode.image_url)} style={styles.rowArt} />
+      )}
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.rowTitle, { color: c.text }]} numberOfLines={1}>{episode.title}</Text>
+        <Text style={[styles.tileSub, { color: c.muted }]} numberOfLines={1}>{episode.show_title}</Text>
+      </View>
+      <PlayCircle colors={c} label={`Play ${episode.title}`} onPress={onPlay} />
+    </View>
+  );
+}
+
+// Clip tiles: about 2.4 across a phone, so the next one peeks in from the right.
+const CLIP_W = 150;
+
+const styles = StyleSheet.create({
+  carousel: { borderBottomWidth: StyleSheet.hairlineWidth },
+  chips: { paddingHorizontal: 12, paddingVertical: 10, gap: 8 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
+  chipText: { fontSize: 13, fontWeight: "700" },
+  liveChip: { borderRadius: 0, borderWidth: 2 },
+  feature: { width: "100%", aspectRatio: 16 / 9, backgroundColor: themes.dark.card, justifyContent: "flex-end" },
+  badge: { position: "absolute", top: 10, left: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 },
+  badgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  brand: { paddingHorizontal: 14, paddingVertical: 6 },
+  wordmark: { width: "100%", height: undefined, aspectRatio: 2774 / 821, maxHeight: 76 },
+  clips: { gap: 8, padding: 12 },
+  clip: { width: CLIP_W, aspectRatio: 9 / 16, borderRadius: 10, overflow: "hidden" },
+  fill: { width: "100%", height: "100%" },
+  radio: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 14, marginBottom: 12, padding: 12, borderWidth: 1, borderRadius: 10 },
+  radioDot: { width: 9, height: 9, borderRadius: 5 },
+  radioLabel: { fontSize: 10, fontWeight: "800", letterSpacing: 1.2 },
+  radioTitle: { fontSize: 15, fontWeight: "700", marginTop: 2 },
+  radioPlay: { fontSize: 13, fontWeight: "800" },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", paddingHorizontal: 12, paddingTop: 12, paddingBottom: 6, rowGap: 6 },
+  tile: { width: "49%" },
+  tileArt: { width: "100%", aspectRatio: 1, borderRadius: 8 },
+  tileTitle: { fontSize: 13, fontWeight: "700", marginTop: 6 },
+  tileSub: { fontSize: 12, marginTop: 2 },
+  section: { paddingHorizontal: 14, paddingVertical: 16, gap: 10 },
+  heroHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  heading: { fontSize: 21, fontWeight: "700" },
+  heroArt: { width: "100%", aspectRatio: 16 / 10, borderRadius: 10 },
+  thumbs: { flexDirection: "row", gap: 8, padding: 12 },
+  thumb: { flex: 1 },
+  thumbArt: { width: "100%", aspectRatio: 4 / 3, borderRadius: 8 },
+  word: { fontSize: 44, fontWeight: "700", letterSpacing: 2 },
+  rule: { height: 1 },
+  card: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 10 },
+  cardTop: { flexDirection: "row", gap: 12 },
+  cardArt: { width: 72, height: 72, borderRadius: 8 },
+  cardDesc: { fontSize: 13, lineHeight: 18 },
+  cardActions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  follow: { minHeight: 36, justifyContent: "center", paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
+  followText: { fontSize: 12, fontWeight: "700" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  rowArt: { width: 44, height: 44, borderRadius: 6 },
+  rowTitle: { fontSize: 14, fontWeight: "700" },
+  number: { width: 22, fontSize: 17, fontWeight: "700" },
+  playCircle: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  triangle: { width: 0, height: 0, borderTopWidth: 7, borderBottomWidth: 7, borderLeftWidth: 11, borderTopColor: "transparent", borderBottomColor: "transparent", borderLeftColor: "#FFFFFF", marginLeft: 3 },
+});
