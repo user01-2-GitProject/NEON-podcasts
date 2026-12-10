@@ -3,6 +3,7 @@ import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../lib/auth";
 import { API_URL, GOOGLE_ANDROID_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from "../lib/config";
 import { colors } from "../lib/theme";
@@ -17,6 +18,7 @@ const NATIVE_GOOGLE_READY = Boolean(GOOGLE_IOS_CLIENT_ID || GOOGLE_ANDROID_CLIEN
 export default function Login() {
   const { signInWithGoogleIdToken, signInWithToken } = useAuth();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
@@ -62,7 +64,7 @@ export default function Login() {
   }
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <Text style={styles.logo}>NEON</Text>
       <Text style={styles.tag}>Your shows, in your pocket.</Text>
       {busy ? (
