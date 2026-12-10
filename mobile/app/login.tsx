@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../lib/auth";
 import { API_URL, GOOGLE_ANDROID_CLIENT_ID, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from "../lib/config";
+import { colors } from "../lib/theme";
 import { useTheme } from "../lib/theme-context";
 
 WebBrowser.maybeCompleteAuthSession();

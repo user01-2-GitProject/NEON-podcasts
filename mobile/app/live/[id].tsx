@@ -20,6 +20,7 @@ import {
   type LiveTurn,
 } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { colors } from "../../lib/theme";
 import { useTheme } from "../../lib/theme-context";
 
 const TURN_POLL_MS = 2500;
