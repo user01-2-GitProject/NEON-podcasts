@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import OfficialBadge from "@/components/OfficialBadge";
+import VideoClipCreator from "@/components/VideoClipCreator";
 import type { Episode, Run } from "@/lib/types";
 import type { ScriptQa, ScriptQaKind } from "@/lib/script-qa";
 import { makeEpisodeAudio, readJson } from "./generation-client";
@@ -291,12 +292,16 @@ export default function EpisodesPanel({
   qaRuns = [],
   owner,
   rssToken,
+  showTitle,
+  coverUrl,
 }: {
   initialEpisodes: Episode[];
   runs: Run[];
   qaRuns?: Pick<Run, "episode_id" | "script_qa">[];
   owner: boolean;
   rssToken: string;
+  showTitle: string;
+  coverUrl: string;
 }) {
   return (
     <div className="panel episodes-panel">
@@ -368,6 +373,17 @@ export default function EpisodesPanel({
             ) : null}
 
             {ep.audio_url ? <audio controls preload="none" src={ep.audio_url} /> : null}
+
+            {ep.audio_url && ep.script ? (
+              <VideoClipCreator
+                episodeId={ep.id}
+                audioUrl={ep.audio_url}
+                coverUrl={coverUrl}
+                title={ep.title}
+                script={ep.script}
+                showTitle={showTitle}
+              />
+            ) : null}
 
             {ep.show_notes ? (
               <details style={{ marginTop: 10 }}>

@@ -136,6 +136,8 @@ export default async function ShowPage({
             qaRuns={qaRuns}
             owner={owner}
             rssToken={show.rss_token}
+            showTitle={show.title}
+            coverUrl={artworkPath(show)}
           />
         </ShowHero>
       </div>
