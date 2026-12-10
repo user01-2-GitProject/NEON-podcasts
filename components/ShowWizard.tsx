@@ -19,6 +19,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { HOST_PRESETS } from "@/lib/voices";
 import { exampleForFormat, exampleListenPath } from "@/lib/example-shows";
 import { parseTrickyWords } from "@/lib/pronounce";
+import { DAY_SHORT, cadenceLabel, firstSlot, cleanDays, type Cadence } from "@/lib/cadence";
 import TrickyWordsFinder from "@/components/TrickyWordsFinder";
 import ShowPreview from "@/components/ShowPreview";
 import { makeEpisodeAudio, pollRun, readJson } from "@/components/generation-client";
@@ -112,15 +113,16 @@ export default function ShowWizard() {
       const hosts = draft.host_count === 2 ? [wizardHost(draft, 1), wizardHost(draft, 2)] : [wizardHost(draft, 1)];
       const cadence = cadenceFromAnswer(draft.answers.cadence);
       const body = composeWizardBody(draft);
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+      const days = cleanDays((draft.answers.schedule_days || "").split(",").map(Number).filter(Boolean));
       const spec = {
-        // "N.E.O.N. - " prefix is hardcoded so every show carries the brand
-        // through to Apple and Spotify (jimmy + Matt, Nov 25).
         title: brandedTitle(draft.title),
         tagline: "",
         hosts,
         cadence,
         schedule_time: draft.answers.schedule_time?.trim() || "08:00",
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York",
+        timezone: tz,
+        days,
         target_minutes: minutesFromLengthAnswer(draft.answers.length, 10),
         language: "en",
         explicit: /explicit/i.test(draft.answers.explicit || ""),
@@ -192,6 +194,7 @@ export default function ShowWizard() {
           ) : (
             <p className="muted">You skipped every question — we'll use sensible defaults.</p>
           )}
+          <ScheduleSummary draft={draft} />
           <hr style={{ margin: "16px 0", borderColor: "var(--tint-2)" }} />
           <ShowPreview
             draft={draft}
@@ -488,6 +491,50 @@ function StepView({ step, value, onChange, firstRef }: {
           </button>
           <p className="muted" style={{ fontSize: 12, margin: "4px 0 0" }}>All of these voices are free.</p>
         </div>
+      ) : step.type === "time" ? (
+        <>
+          <input
+            ref={(el) => { firstRef.current = el; }}
+            className="wizard-input"
+            type="time"
+            value={value || "08:00"}
+            onChange={(e) => onChange(e.target.value)}
+            style={{ fontSize: 24, padding: "12px 16px", maxWidth: 200 }}
+          />
+          <p className="muted" style={{ marginTop: 8 }}>
+            Times are in {Intl.DateTimeFormat().resolvedOptions().timeZone || "your local time zone"}.
+          </p>
+        </>
+      ) : step.type === "days" ? (
+        (() => {
+          const picked = (value || "").split(",").map(Number).filter(Boolean);
+          return (
+            <>
+              <div className="wizard-choices wizard-choices-row" role="group" aria-label="Days" style={{ flexWrap: "wrap" }}>
+                {DAY_SHORT.map((label, i) => {
+                  const day = i + 1;
+                  const on = picked.includes(day);
+                  return (
+                    <button
+                      key={label}
+                      ref={i === 0 ? ((el) => { firstRef.current = el; }) : undefined}
+                      type="button"
+                      className={`wizard-choice${on ? " wizard-choice-selected" : ""}`}
+                      aria-pressed={on}
+                      onClick={() => {
+                        const next = on ? picked.filter((d) => d !== day) : [...picked, day].sort((a, b) => a - b);
+                        onChange(next.join(","));
+                      }}
+                    >
+                      <span className="wizard-choice-title">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {picked.length === 0 ? <p className="error" style={{ marginTop: 4 }}>Pick at least one day.</p> : null}
+            </>
+          );
+        })()
       ) : step.type === "scale" ? (
         <div className="wizard-scale">
           <div className="wizard-scale-labels">
@@ -511,5 +558,57 @@ function StepView({ step, value, onChange, firstRef }: {
         </div>
       ) : null}
     </>
+  );
+}
+
+function ScheduleSummary({ draft }: { draft: WizardDraft }) {
+  const cadence = cadenceFromAnswer(draft.answers.cadence) as Cadence;
+  const time = draft.answers.schedule_time?.trim() || "08:00";
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+  const days = cleanDays((draft.answers.schedule_days || "").split(",").map(Number).filter(Boolean));
+
+  if (cadence === "manual" || !draft.answers.cadence) {
+    return (
+      <div style={{ margin: "16px 0", padding: "12px 16px", background: "var(--tint-1)", borderRadius: 8 }}>
+        <strong>Schedule:</strong> Episodes are made only when you press Generate.
+        <p className="muted" style={{ marginTop: 4, marginBottom: 0, fontSize: 13 }}>
+          You can set up automatic episodes later from the show page.
+        </p>
+      </div>
+    );
+  }
+
+  const [h, m] = time.split(":").map(Number);
+  const ampm = h === 0 ? "12:00 AM" : h < 12 ? `${h}:${String(m).padStart(2, "0")} AM` : h === 12 ? `12:${String(m).padStart(2, "0")} PM` : `${h - 12}:${String(m).padStart(2, "0")} PM`;
+  const tzShort = (() => {
+    try {
+      return new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value || tz;
+    } catch { return tz; }
+  })();
+
+  const label = cadenceLabel(cadence, days);
+  const summary = `New episode ${label.toLowerCase()} at ${ampm} ${tzShort}`;
+
+  const nextDates: string[] = [];
+  let cursor = new Date();
+  for (let i = 0; i < 3; i++) {
+    const slot = firstSlot(cadence, time, tz, cursor, days);
+    if (!slot) break;
+    nextDates.push(slot.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz }));
+    cursor = new Date(slot.getTime() + 60_000);
+  }
+
+  return (
+    <div style={{ margin: "16px 0", padding: "12px 16px", background: "var(--tint-1)", borderRadius: 8 }}>
+      <strong>{summary}</strong>
+      {nextDates.length > 0 && (
+        <>
+          <p className="muted" style={{ marginTop: 8, marginBottom: 4, fontSize: 13 }}>Next episodes:</p>
+          <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14 }}>
+            {nextDates.map((d) => <li key={d}>{d}</li>)}
+          </ul>
+        </>
+      )}
+    </div>
   );
 }

@@ -26,7 +26,9 @@ export type WizardType =
   | "scale"
   | "yesno"
   | "multi"
-  | "host";
+  | "host"
+  | "time"
+  | "days";
 
 export interface WizardStep {
   id: string;
@@ -281,9 +283,30 @@ export const WIZARD_STEPS: WizardStep[] = [
   { id: "second_person", type: "yesno", question: "Talk to the listener as 'you'?", section: "Episode shape" },
   { id: "say_date", type: "yesno", question: "Say today's date at the start?", section: "Episode shape" },
 
-  // --- Schedule / sources / hosts persona / 2-host dynamics ---
-  // #47–52 (cadence, time, sources, reuse, pronunciations) are OUT for MVP:
-  // owners set them on the show page after Create.
+  // --- Schedule ---
+  // Previously OUT for MVP; added back because scheduling was invisible.
+  {
+    id: "cadence",
+    type: "choice",
+    question: "How often should new episodes come out?",
+    help: "Pick a schedule that fits your show. You can change it later.",
+    choices: ["Every day", "Weekdays only (Mon–Fri)", "Twice a week (Mon & Thu)", "Twice a day", "Once a week", "On days I pick", "Only when I say"],
+  },
+  {
+    id: "schedule_time",
+    type: "time",
+    question: "What time should each episode come out?",
+    help: "We'll use your time zone. The episode is ready by this time.",
+    when: (d) => !!d.answers.cadence && d.answers.cadence !== "Only when I say",
+  },
+  {
+    id: "schedule_days",
+    type: "days",
+    question: "Which days?",
+    help: "Tap every day you want a new episode.",
+    when: (d) => d.answers.cadence === "On days I pick",
+  },
+
 
   // --- Host persona ---
   // #54 host_age OUT (transcript: only ~3 canned voices in MVP, can't change age).
@@ -419,6 +442,16 @@ function previewLine(step: WizardStep, v: string): string {
   if (step.type === "scale") return `${val} out of ${step.max ?? 5}${step.maxLabel ? ` (${step.minLabel} → ${step.maxLabel})` : ""}`;
   if (step.type === "multi") return val;
   if (step.type === "host") return val === CUSTOM_HOST ? "Building my own" : hostPreset(val)?.label ?? val;
+  if (step.type === "time") {
+    const [h, m] = val.split(":").map(Number);
+    const ampm = h >= 12 ? "PM" : "AM";
+    const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+    return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+  }
+  if (step.type === "days") {
+    const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    return val.split(",").map(Number).filter(Boolean).sort((a, b) => a - b).map((d) => DAY_NAMES[d - 1] || `Day ${d}`).join(", ");
+  }
   // text / textarea / choice — keep the complete answer for review.
   return val;
 }
@@ -518,9 +551,13 @@ const CADENCE_MAP: Record<string, string> = {
   "Twice a day": "twice_daily",
   "Every day": "daily",
   "Weekdays only": "weekdays",
+  "Weekdays only (Mon–Fri)": "weekdays",
   "Twice a week": "twice_weekly",
+  "Twice a week (Mon & Thu)": "twice_weekly",
   "Once a week": "weekly",
+  "On days I pick": "days",
   "Manually": "manual",
+  "Only when I say": "manual",
 };
 export function cadenceFromAnswer(ans: string | undefined): string {
   return (ans && CADENCE_MAP[ans]) || "manual";
