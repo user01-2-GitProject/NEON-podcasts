@@ -15,7 +15,14 @@ export type BrowseShow = {
 
 export type ShowSummary = Pick<BrowseShow, "id" | "title" | "description" | "rss_token" | "image_url" | "is_official">;
 
-export type Me = { id: string; email: string; role: string };
+export type Me = {
+  id: string;
+  email: string;
+  role: string;
+  display_name?: string | null;
+  username?: string | null;
+  avatar_url?: string | null;
+};
 
 export type FeedEpisode = {
   id: string;
@@ -80,6 +87,24 @@ async function request<T>(token: string, path: string, init: RequestInit = {}): 
     throw new Error(body?.error ?? `Request failed (${res.status})`);
   }
   return (await res.json()) as T;
+}
+
+export async function fetchAuthImage(token: string, path: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_URL}${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
 }
 
 export function absoluteUrl(pathOrUrl: string): string {
