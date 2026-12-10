@@ -21,12 +21,10 @@ import {
 } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useTheme } from "../../lib/theme-context";
-import { useLiveListen } from "../../lib/useLiveListen";
-import { isNearBottom } from "../../lib/live-audio";
 
 const TURN_POLL_MS = 2500;
 const SESSION_POLL_MS = 5000;
-const HEARTBEAT_MS = 30000;
+const HEARTBEAT_MS = 30000; // the API marks a participant away after 60 s of silence
 const MAX_TURNS = 200;
 const MAX_NAME = 40;
 const MAX_TEXT = 4000;
@@ -57,11 +55,11 @@ export default function LiveSessionScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  // Intervals must not close over stale state.
   const lastSeqRef = useRef(0);
   const joinedRef = useRef(false);
   const meRef = useRef<LiveParticipant | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const followRef = useRef(true);
 
   const setJoinedState = useCallback((value: boolean) => {
     joinedRef.current = value;
@@ -100,7 +98,7 @@ export default function LiveSessionScreen() {
       setParticipants(data.participants);
       if (meRef.current) {
         const own = data.participants.find((p) => p.id === meRef.current?.id) ?? null;
-        if (!own) setJoinedState(false);
+        if (!own) setJoinedState(false); // left or removed from another client
         setMeState(own);
       }
     },
@@ -115,6 +113,7 @@ export default function LiveSessionScreen() {
     [id, applyTurns],
   );
 
+  // Full (re)load, also used by pull-to-refresh.
   const reload = useCallback(
     async (t: string) => {
       setLoading(true);
@@ -124,6 +123,8 @@ export default function LiveSessionScreen() {
         lastSeqRef.current = 0;
         setTurns([]);
         await pollTurns(t);
+        // A heartbeat is the only read-ish way to learn whether this token is
+        // already present. A 404 simply means "not joined".
         try {
           await api.heartbeatLive(t, id);
           setJoinedState(true);
@@ -144,7 +145,7 @@ export default function LiveSessionScreen() {
   );
 
   useEffect(() => {
-    if (turns.length === 0 || !followRef.current) return;
+    if (turns.length === 0) return;
     scrollRef.current?.scrollToEnd({ animated: false });
   }, [turns.length]);
 
@@ -219,7 +220,7 @@ export default function LiveSessionScreen() {
     }
   }
 
-  const listen = useLiveListen(turns, token);
+  // Speech is allowed only for a host or guest who is not muted (server rule).
   const canSpeak = me !== null && (me.role === "host" || me.role === "guest") && !me.muted;
 
   async function submitTurn(kind: LivePostKind, text: string) {
@@ -242,37 +243,29 @@ export default function LiveSessionScreen() {
     }
   }
 
-  const borderColor = colors.border ?? colors.muted;
-
   return (
     <>
       <Stack.Screen options={{ title: session?.title ?? title ?? "Live session" }} />
       {!token ? (
-        <View style={[styles.center, { backgroundColor: colors.bg }]}>
-          <Text style={[styles.empty, { color: colors.muted }]}>Sign in to join a live session.</Text>
-        </View>
+        <CenteredMessage text="Sign in to join a live session." />
       ) : (
         <ScrollView
           ref={scrollRef}
-          onScroll={(e) => {
-            followRef.current = isNearBottom(e.nativeEvent);
-          }}
-          scrollEventThrottle={100}
           style={{ backgroundColor: colors.bg }}
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.accent} />}
         >
-          <View style={[styles.panel, { backgroundColor: colors.card }]}>
-            <Text style={[styles.title, { color: colors.text }]}>{session?.title ?? (loading ? "Loading session…" : "Session")}</Text>
+          <View style={styles.panel}>
+            <Text style={styles.title}>{session?.title ?? (loading ? "Loading session…" : "Session")}</Text>
             <View style={styles.metaRow}>
-              <Text style={[styles.tag, { color: colors.muted }, session?.status === "live" && { color: colors.accent }]}>
+              <Text style={[styles.tag, session?.status === "live" && styles.liveTag]}>
                 {statusLabel(session?.status)}
               </Text>
-              <Text style={[styles.meta, { color: colors.muted }]}>{participants.length} present</Text>
-              <Text style={[styles.meta, { color: colors.muted }]}>· max {session?.max_participants ?? "—"}</Text>
+              <Text style={styles.meta}>{participants.length} present</Text>
+              <Text style={styles.meta}>· max {session?.max_participants ?? "—"}</Text>
             </View>
             {session ? (
-              <Text style={[styles.meta, { color: colors.muted }]}>
+              <Text style={styles.meta}>
                 {session.status === "live"
                   ? "The room is live."
                   : session.status === "scheduled"
@@ -282,42 +275,21 @@ export default function LiveSessionScreen() {
             ) : null}
           </View>
 
-          {session?.status === "live" ? (
-            <View style={[styles.panel, { backgroundColor: colors.card }]}>
-              <Text style={[styles.section, { color: colors.text }]}>Listen</Text>
-              <Pressable
-                onPress={listen.listening ? listen.stop : listen.start}
-                style={[styles.listenBtn, { backgroundColor: colors.accent }, listen.listening && { backgroundColor: colors.danger }]}
-                accessibilityRole="button"
-                accessibilityLabel={listen.listening ? "Stop listening" : "Listen live"}
-              >
-                <Text style={[styles.listenText, { color: colors.onAccent }]}>{listen.listening ? "■ Stop listening" : "▶ Listen live"}</Text>
-              </Pressable>
-              <Text style={[styles.meta, { color: colors.muted }]}>
-                {listen.listening
-                  ? listen.nowPlaying
-                    ? `On air: ${listen.nowPlaying.participant.display_name}`
-                    : "Waiting for the next spoken line…"
-                  : "Hear the hosts' voices as they speak. The transcript keeps updating either way."}
-              </Text>
-            </View>
-          ) : null}
-
-          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
-          {notice ? <Text style={{ color: colors.accent }}>{notice}</Text> : null}
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {notice ? <Text style={styles.notice}>{notice}</Text> : null}
           {loading && !session ? (
             <View style={styles.loading}>
               <ActivityIndicator color={colors.accent} />
-              <Text style={[styles.meta, { color: colors.muted }]}>Loading session…</Text>
+              <Text style={styles.meta}>Loading session…</Text>
             </View>
           ) : null}
 
-          <View style={[styles.panel, { backgroundColor: colors.card }]}>
-            <Text style={[styles.section, { color: colors.text }]}>Join & speak</Text>
+          <View style={styles.panel}>
+            <Text style={styles.section}>Join &amp; speak</Text>
             {session?.status === "live" && !joined ? (
               <>
                 <TextInput
-                  style={[styles.input, { backgroundColor: colors.bg, borderColor, color: colors.text }]}
+                  style={styles.input}
                   placeholder="Display name"
                   placeholderTextColor={colors.muted}
                   maxLength={MAX_NAME}
@@ -328,44 +300,44 @@ export default function LiveSessionScreen() {
                 <Pressable
                   onPress={() => void join()}
                   disabled={busy || !displayName.trim()}
-                  style={[styles.button, { backgroundColor: colors.accent }, busy || !displayName.trim() ? styles.buttonDisabled : null]}
+                  style={[styles.button, busy || !displayName.trim() ? styles.buttonDisabled : null]}
                   accessibilityRole="button"
                   accessibilityLabel="Join session"
                 >
-                  <Text style={[styles.buttonText, { color: colors.onAccent }]}>{busy ? "Working…" : "Join"}</Text>
+                  <Text style={styles.buttonText}>{busy ? "Working…" : "Join"}</Text>
                 </Pressable>
               </>
             ) : null}
             {session?.status === "live" && joined ? (
               <>
-                <Text style={[styles.meta, { color: colors.muted }]}>
+                <Text style={styles.meta}>
                   Joined{me ? ` as ${me.display_name}` : ""}. Presence stays alive automatically.
                 </Text>
                 <Pressable
                   onPress={() => void leave()}
                   disabled={busy}
-                  style={[styles.button, styles.leave, { borderColor: colors.danger }]}
+                  style={[styles.button, styles.leave]}
                   accessibilityRole="button"
                   accessibilityLabel="Leave session"
                 >
-                  <Text style={[styles.buttonText, { color: colors.danger }]}>{busy ? "Working…" : "Leave"}</Text>
+                  <Text style={[styles.buttonText, styles.leaveText]}>{busy ? "Working…" : "Leave"}</Text>
                 </Pressable>
               </>
             ) : null}
           </View>
 
-          <View style={[styles.panel, { backgroundColor: colors.card }]}>
-            <Text style={[styles.section, { color: colors.text }]}>Participants ({participants.length})</Text>
+          <View style={styles.panel}>
+            <Text style={styles.section}>Participants ({participants.length})</Text>
             {participants.length === 0 ? (
-              <Text style={[styles.meta, { color: colors.muted }]}>No one is here yet.</Text>
+              <Text style={styles.meta}>No one is here yet.</Text>
             ) : (
               participants.map((participant) => (
-                <View key={participant.id} style={[styles.participant, { borderTopColor: borderColor }]}>
+                <View key={participant.id} style={styles.participant}>
                   <View style={styles.participantHead}>
-                    <Text style={[styles.speaker, { color: colors.text }]}>{participant.display_name}</Text>
-                    <Text style={[styles.kind, { color: colors.accent }]}>{participant.kind}</Text>
+                    <Text style={styles.speaker}>{participant.display_name}</Text>
+                    <Text style={styles.kind}>{participant.kind}</Text>
                   </View>
-                  <Text style={[styles.meta, { color: colors.muted }]}>
+                  <Text style={styles.meta}>
                     {participant.role}{participant.muted ? " · muted" : ""}{participant.away ? " · away" : ""}
                   </Text>
                 </View>
@@ -373,11 +345,11 @@ export default function LiveSessionScreen() {
             )}
           </View>
 
-          <View style={[styles.panel, { backgroundColor: colors.card }]}>
-            <Text style={[styles.section, { color: colors.text }]}>Chat</Text>
-            {!joined ? <Text style={[styles.meta, { color: colors.muted }]}>Join the session to post.</Text> : null}
+          <View style={styles.panel}>
+            <Text style={styles.section}>Chat</Text>
+            {!joined ? <Text style={styles.meta}>Join the session to post.</Text> : null}
             <TextInput
-              style={[styles.input, styles.multiline, { backgroundColor: colors.bg, borderColor, color: colors.text }]}
+              style={[styles.input, styles.multiline]}
               placeholder="Say something to everyone…"
               placeholderTextColor={colors.muted}
               maxLength={MAX_TEXT}
@@ -390,19 +362,19 @@ export default function LiveSessionScreen() {
             <Pressable
               onPress={() => void submitTurn("chat", chatText)}
               disabled={busy || !joined || session?.status !== "live" || !chatText.trim()}
-              style={[styles.button, { backgroundColor: colors.accent }, busy || !joined || session?.status !== "live" || !chatText.trim() ? styles.buttonDisabled : null]}
+              style={[styles.button, busy || !joined || session?.status !== "live" || !chatText.trim() ? styles.buttonDisabled : null]}
               accessibilityRole="button"
               accessibilityLabel="Send chat"
             >
-              <Text style={[styles.buttonText, { color: colors.onAccent }]}>Send chat</Text>
+              <Text style={styles.buttonText}>Send chat</Text>
             </Pressable>
           </View>
 
           {canSpeak ? (
-            <View style={[styles.panel, { backgroundColor: colors.card }]}>
-              <Text style={[styles.section, { color: colors.text }]}>Speech (host/guest)</Text>
+            <View style={styles.panel}>
+              <Text style={styles.section}>Speech (host/guest)</Text>
               <TextInput
-                style={[styles.input, styles.multiline, { backgroundColor: colors.bg, borderColor, color: colors.text }]}
+                style={[styles.input, styles.multiline]}
                 placeholder="What should the host say?"
                 placeholderTextColor={colors.muted}
                 maxLength={MAX_TEXT}
@@ -415,36 +387,36 @@ export default function LiveSessionScreen() {
               <Pressable
                 onPress={() => void submitTurn("speech", speechText)}
                 disabled={busy || session?.status !== "live" || !speechText.trim()}
-                style={[styles.button, { backgroundColor: colors.accent }, busy || session?.status !== "live" || !speechText.trim() ? styles.buttonDisabled : null]}
+                style={[styles.button, busy || session?.status !== "live" || !speechText.trim() ? styles.buttonDisabled : null]}
                 accessibilityRole="button"
                 accessibilityLabel="Queue speech"
               >
-                <Text style={[styles.buttonText, { color: colors.onAccent }]}>Queue speech</Text>
+                <Text style={styles.buttonText}>Queue speech</Text>
               </Pressable>
             </View>
           ) : joined && !me ? (
-            <Text style={[styles.meta, { color: colors.muted }]}>Rejoin with a display name to use speech controls.</Text>
+            <Text style={styles.meta}>Rejoin with a display name to use speech controls.</Text>
           ) : joined && me?.muted ? (
-            <Text style={[styles.meta, { color: colors.muted }]}>You are muted; chat still works.</Text>
+            <Text style={styles.meta}>You are muted; chat still works.</Text>
           ) : joined ? (
-            <Text style={[styles.meta, { color: colors.muted }]}>Only the host and guests can post speech.</Text>
+            <Text style={styles.meta}>Only the host and guests can post speech.</Text>
           ) : null}
 
-          <View style={[styles.panel, { backgroundColor: colors.card }]}>
-            <Text style={[styles.section, { color: colors.text }]}>Transcript</Text>
+          <View style={styles.panel}>
+            <Text style={styles.section}>Transcript</Text>
             {turns.length === 0 ? (
-              <Text style={[styles.meta, { color: colors.muted }]}>No turns yet. Be the first to chat.</Text>
+              <Text style={styles.meta}>No turns yet. Be the first to chat.</Text>
             ) : (
               turns.map((turn) => (
-                <View key={turn.seq} style={[styles.turn, { borderTopColor: borderColor }]}>
+                <View key={turn.seq} style={styles.turn}>
                   <View style={styles.turnHead}>
-                    <Text style={[styles.speaker, { color: colors.text }]}>{turn.participant.display_name}</Text>
-                    <Text style={[styles.kind, { color: colors.accent }]}>{turn.participant.kind}</Text>
-                    <Text style={[styles.meta, { color: colors.muted }]}>
+                    <Text style={styles.speaker}>{turn.participant.display_name}</Text>
+                    <Text style={styles.kind}>{turn.participant.kind}</Text>
+                    <Text style={styles.meta}>
                       · {turn.kind} #{turn.seq}
                     </Text>
                   </View>
-                  <Text style={{ color: colors.text, marginTop: 4 }}>{turn.text}</Text>
+                  <Text style={styles.turnText}>{turn.text}</Text>
                 </View>
               ))
             )}
@@ -455,34 +427,48 @@ export default function LiveSessionScreen() {
   );
 }
 
+function CenteredMessage({ text }: { text: string }) {
+  return (
+    <View style={styles.center}>
+      <Text style={styles.empty}>{text}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { padding: 12, gap: 10 },
-  panel: { padding: 14, borderRadius: 10, gap: 8 },
-  title: { fontWeight: "600", fontSize: 18 },
-  section: { fontWeight: "700", fontSize: 15 },
+  panel: { backgroundColor: colors.card, padding: 14, borderRadius: 10, gap: 8 },
+  title: { color: colors.text, fontWeight: "600", fontSize: 18 },
+  section: { color: colors.text, fontWeight: "700", fontSize: 15 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  tag: { fontSize: 12, fontWeight: "700" },
-  meta: { fontSize: 12 },
+  tag: { color: colors.muted, fontSize: 12, fontWeight: "700" },
+  liveTag: { color: colors.accent },
+  meta: { color: colors.muted, fontSize: 12 },
+  error: { color: colors.danger },
+  notice: { color: colors.accent },
   loading: { alignItems: "center", gap: 8, padding: 16 },
   input: {
+    backgroundColor: colors.bg,
+    borderColor: "#2c2c3a",
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
+    color: colors.text,
   },
   multiline: { minHeight: 72, textAlignVertical: "top" },
-  button: { paddingVertical: 10, borderRadius: 8, alignItems: "center" },
+  button: { backgroundColor: colors.accent, paddingVertical: 10, borderRadius: 8, alignItems: "center" },
   buttonDisabled: { opacity: 0.5 },
-  buttonText: { fontWeight: "700" },
-  leave: { backgroundColor: "transparent", borderWidth: 1 },
-  turn: { borderTopWidth: 1, paddingTop: 8 },
-  participant: { borderTopWidth: 1, paddingTop: 8 },
+  buttonText: { color: "#000", fontWeight: "700" },
+  leave: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.danger },
+  leaveText: { color: colors.danger },
+  turn: { borderTopWidth: 1, borderTopColor: "#2c2c3a", paddingTop: 8 },
+  participant: { borderTopWidth: 1, borderTopColor: "#2c2c3a", paddingTop: 8 },
   participantHead: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
   turnHead: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
-  speaker: { fontWeight: "700" },
-  listenBtn: { borderRadius: 999, paddingVertical: 10, alignItems: "center" },
-  listenText: { fontWeight: "800" },
-  kind: { fontSize: 11, textTransform: "uppercase" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  empty: { textAlign: "center" },
+  speaker: { color: colors.text, fontWeight: "700" },
+  kind: { color: colors.accent, fontSize: 11, textTransform: "uppercase" },
+  turnText: { color: colors.text, marginTop: 4 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg },
+  empty: { color: colors.muted, textAlign: "center" },
 });
