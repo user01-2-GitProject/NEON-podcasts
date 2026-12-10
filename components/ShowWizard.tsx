@@ -569,7 +569,7 @@ function ScheduleSummary({ draft }: { draft: WizardDraft }) {
 
   if (cadence === "manual" || !draft.answers.cadence) {
     return (
-      <div style={{ margin: "16px 0", padding: "12px 16px", background: "var(--tint-1)", borderRadius: 8 }}>
+      <div style={{ margin: "16px 0", padding: "12px 16px", background: "var(--tint-2)", borderRadius: 8 }}>
         <strong>Schedule:</strong> Episodes are made only when you press Generate.
         <p className="muted" style={{ marginTop: 4, marginBottom: 0, fontSize: 13 }}>
           You can set up automatic episodes later from the show page.
@@ -599,7 +599,7 @@ function ScheduleSummary({ draft }: { draft: WizardDraft }) {
   }
 
   return (
-    <div style={{ margin: "16px 0", padding: "12px 16px", background: "var(--tint-1)", borderRadius: 8 }}>
+    <div style={{ margin: "16px 0", padding: "12px 16px", background: "var(--tint-2)", borderRadius: 8 }}>
       <strong>{summary}</strong>
       {nextDates.length > 0 && (
         <>
