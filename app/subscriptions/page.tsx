@@ -4,6 +4,7 @@ import OfficialBadge from "@/components/OfficialBadge";
 import { sql } from "@/lib/db";
 import { subscriberEmail } from "@/lib/subscriptions";
 import ThemeToggle from "@/components/ThemeToggle";
+import UserAvatar from "@/components/UserAvatar";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,13 +74,21 @@ export default async function SubscriptionsPage() {
           <Link href="/browse" className="btn secondary">Browse</Link>
           <Link href="/subscriptions" className="btn secondary">Following</Link>
         </div>
-        <ThemeToggle />
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <ThemeToggle />
+          <Link href="/profile"><UserAvatar size={32} className="site-circle-profile" /></Link>
+        </div>
       </header>
 
       <div className="container">
         <div className="panel">
-          <h2>Library</h2>
-          {email ? <p className="muted">{email}</p> : null}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+            <UserAvatar size={48} className="site-circle-profile" />
+            <div>
+              <h2 style={{ margin: 0 }}>Library</h2>
+              {email ? <p className="muted" style={{ margin: 0 }}>{email}</p> : null}
+            </div>
+          </div>
           <h3>Favorites</h3>
           {dbError ? (
             <p className="error">{dbError}</p>

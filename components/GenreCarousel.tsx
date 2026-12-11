@@ -2,8 +2,7 @@
 
 import { useState, useRef } from "react";
 
-const genres = [
-  "All",
+export const SHOW_GENRES = [
   "News",
   "LIVE",
   "Sports",
@@ -18,6 +17,8 @@ const genres = [
   "Culture",
   "Opinion",
 ];
+
+const genres = ["All", ...SHOW_GENRES];
 
 export default function GenreCarousel({
   onSelect,

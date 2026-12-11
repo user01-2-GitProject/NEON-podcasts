@@ -66,7 +66,10 @@ export default async function ShowPage({
   searchParams: Promise<{ saved?: string }>;
 }) {
   const session = await auth();
-  const owner = (session?.user as { role?: string } | undefined)?.role === "owner";
+  const user = session?.user as { role?: string; isAdmin?: boolean } | undefined;
+  const owner = user?.role === "owner";
+  const admin = user?.isAdmin === true;
+  const canEdit = owner || admin;
   const { id } = await params;
   const justSaved = (await searchParams).saved === "1";
 
@@ -112,29 +115,25 @@ export default async function ShowPage({
       </header>
 
       <div className="container">
-        <ShowHero show={show} owner={owner} justSaved={justSaved}>
+        <ShowHero show={show} owner={canEdit} justSaved={justSaved}>
           <ShareButton rssToken={show.rss_token} title={show.title} />
-          <BriefingsPanel showId={id} initialBriefings={briefings} owner={owner} />
+          <BriefingsPanel showId={id} initialBriefings={briefings} owner={canEdit} />
 
-          {/* Make an episode now: always visible to owners; also shown when the
-              show's cadence is manual, so a non-owner reading a manual show
-              sees the "generate now" option (jimmy, 2026-11-26). The API still
-              owner-gates the POST at middleware. */}
-          {owner || show.cadence === "manual" ? <GeneratePanel
+          {canEdit || show.cadence === "manual" ? <GeneratePanel
             showId={id}
             activeBriefings={activeBriefings}
             narrationMode={show.narration_mode === "external" ? "external" : "auto"}
           /> : null}
 
-          {owner ? <ShowSpecPanel showId={id} /> : null}
+          {canEdit ? <ShowSpecPanel showId={id} /> : null}
 
-          {owner ? <SteeringPanel showId={id} initialStyleGuide={show.style_guide} initialRules={pronunciations} /> : null}
+          {canEdit ? <SteeringPanel showId={id} initialStyleGuide={show.style_guide} initialRules={pronunciations} /> : null}
 
           <EpisodesPanel
             initialEpisodes={episodes}
             runs={runs}
             qaRuns={qaRuns}
-            owner={owner}
+            owner={canEdit}
             rssToken={show.rss_token}
             showTitle={show.title}
             coverUrl={artworkPath(show)}

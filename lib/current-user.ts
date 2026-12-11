@@ -34,6 +34,7 @@ export type Caller = {
   email: string;
   role: string;
   ownerApproved: boolean;
+  isAdmin: boolean;
   // The calling API token; both null for a browser cookie session.
   tokenId: string | null;
   tokenLabel: string | null;
@@ -44,6 +45,7 @@ type CallerRow = {
   email: string | null;
   role: string;
   owner_approved: boolean;
+  is_admin: boolean;
   token_id: string | null;
   token_label: string | null;
 };
@@ -56,14 +58,14 @@ export async function currentCaller(opts: { session: SessionLike; authHeader: st
   let rows: CallerRow[];
   if (typeof sessionEmail === "string" && sessionEmail.length > 0) {
     rows = (await opts.db`
-      select id as user_id, email, role, owner_approved, null as token_id, null as token_label
+      select id as user_id, email, role, owner_approved, coalesce(is_admin, false) as is_admin, null as token_id, null as token_label
       from users where email = ${sessionEmail.toLowerCase()} limit 1
     `) as CallerRow[];
   } else {
     const raw = bearerToken(opts.authHeader);
     if (!raw) return null;
     rows = (await opts.db`
-      select u.id as user_id, u.email, u.role, u.owner_approved, t.id as token_id, t.label as token_label
+      select u.id as user_id, u.email, u.role, u.owner_approved, coalesce(u.is_admin, false) as is_admin, t.id as token_id, t.label as token_label
       from api_tokens t
       join users u on u.id = t.created_by
       where t.token_hash = ${await tokenHash(raw)} and t.revoked_at is null
@@ -77,6 +79,7 @@ export async function currentCaller(opts: { session: SessionLike; authHeader: st
     email: row.email.toLowerCase(),
     role: row.role,
     ownerApproved: row.owner_approved === true,
+    isAdmin: row.is_admin === true,
     tokenId: row.token_id,
     tokenLabel: row.token_label,
   };

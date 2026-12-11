@@ -24,6 +24,7 @@ export interface Show {
   video_url: string | null;
   /** ISO weekdays (1 = Mon … 7 = Sun) for cadence "days". */
   air_days?: number[] | null;
+  category: string;
   /** True for shows made and run by NEON itself — shows a badge next to the title. */
   is_official?: boolean;
   next_run_at: string | null;

@@ -43,6 +43,7 @@ export async function PATCH(req: Request, { params }: Params) {
     body.target_minutes !== undefined && Number.isFinite(Number(body.target_minutes))
       ? Math.max(1, Math.min(120, Math.round(Number(body.target_minutes))))
       : show.target_minutes;
+  const category = body.category !== undefined ? body.category.toString().trim() : show.category;
   const isActive = body.is_active !== undefined ? Boolean(body.is_active) : show.is_active;
   // is_official: owner-side toggle for the NEON-official badge. Middleware
   // already gates PATCH to owners, so any true/false value is honored.
@@ -69,6 +70,7 @@ export async function PATCH(req: Request, { params }: Params) {
       description = ${description},
       style_guide = ${styleGuide},
       voice_id = ${voiceId},
+      category = ${category},
       cadence = ${cadence},
       schedule_time = ${scheduleTime},
       timezone = ${timezone},

@@ -439,6 +439,7 @@ export function specToShowFields(spec: ShowSpec) {
     target_minutes: spec.target_minutes,
     image_url: spec.image_url || null,
     video_url: spec.video_url || null,
+    category: spec.category || "",
   };
 }
 
@@ -494,7 +495,7 @@ export const BODY_TEMPLATE = [
 /**
  * Rebuild a ShowSpec from a stored show (export / "Download show.md" on the
  * show page). Inverse of specToShowFields for everything the shows table
- * stores; category, language, explicit and tags aren't stored per show yet,
+ * stores; language, explicit and tags aren't stored per show yet,
  * so they come back as defaults.
  */
 export function showToSpec(
@@ -511,6 +512,7 @@ export function showToSpec(
     target_minutes: number;
     image_url?: string | null;
     video_url?: string | null;
+    category?: string;
     air_days?: number[] | null;
   },
   pronunciations: { term: string; say_as: string; match_mode: string }[],
@@ -518,6 +520,7 @@ export function showToSpec(
   const spec = emptyShowSpec();
   spec.title = show.title;
   spec.tagline = show.description ?? "";
+  spec.category = show.category ?? "";
   spec.narration_mode = show.narration_mode as SpecNarrationMode;
   spec.cadence = show.cadence as SpecCadence;
   spec.days = specDays(show.air_days ?? []);

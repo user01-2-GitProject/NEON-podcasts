@@ -59,10 +59,10 @@ test("a bearer token for a follow resolves the subscriber email for follow()", a
 
 test("currentCaller returns the calling token's id and label for live kind", async () => {
   const { currentCaller } = await import("../lib/current-user.ts");
-  const row = { user_id: "u1", email: "Bot@X.com", role: "member", owner_approved: false, token_id: "t1", token_label: "agent:cohost" };
+  const row = { user_id: "u1", email: "Bot@X.com", role: "member", owner_approved: false, is_admin: false, token_id: "t1", token_label: "agent:cohost" };
   const db = fakeSql([row]);
   const caller = await currentCaller({ session: null, authHeader: "Bearer npt_" + "c".repeat(64), db });
-  assert.deepEqual(caller, { userId: "u1", email: "bot@x.com", role: "member", ownerApproved: false, tokenId: "t1", tokenLabel: "agent:cohost" });
+  assert.deepEqual(caller, { userId: "u1", email: "bot@x.com", role: "member", ownerApproved: false, isAdmin: false, tokenId: "t1", tokenLabel: "agent:cohost" });
   assert.match(db.calls[0].text, /t\.label as token_label/);
   assert.match(db.calls[0].text, /revoked_at is null/);
   assert.notEqual(db.calls[0].values[0], "npt_" + "c".repeat(64)); // looked up by hash, never the raw token
@@ -70,7 +70,7 @@ test("currentCaller returns the calling token's id and label for live kind", asy
 
 test("currentCaller for a browser session has no token; revoked/unknown tokens resolve to null", async () => {
   const { currentCaller } = await import("../lib/current-user.ts");
-  const db = fakeSql([{ user_id: "u1", email: "a@x.com", role: "owner", owner_approved: true, token_id: null, token_label: null }]);
+  const db = fakeSql([{ user_id: "u1", email: "a@x.com", role: "owner", owner_approved: true, is_admin: false, token_id: null, token_label: null }]);
   const caller = await currentCaller({ session: { user: { email: "A@X.com" } }, authHeader: null, db });
   assert.equal(caller.tokenId, null);
   assert.equal(caller.tokenLabel, null);
