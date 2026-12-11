@@ -92,6 +92,7 @@ export async function PUT(req: Request, { params }: Params) {
           else ${f.image_url}
         end,
         video_url = ${f.video_url},
+        category = ${f.category},
         air_days = ${f.air_days}::smallint[],
         next_run_at = case
           when ${f.cadence} = 'manual' then null

@@ -10,6 +10,7 @@ export default {
         ...session.user,
         email: token.email,
         role: token.role,
+        isAdmin: token.isAdmin === true,
         image: (token.picture as string) ?? null,
       } as typeof session.user;
       return session;

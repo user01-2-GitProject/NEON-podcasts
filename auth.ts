@@ -29,11 +29,12 @@ export const { handlers, auth } = NextAuth({
             password_hash = null,
             role = excluded.role,
             owner_approved = true
-          returning id
-        `) as { id: string }[];
+          returning id, coalesce(is_admin, false) as is_admin
+        `) as { id: string; is_admin: boolean }[];
         token.sub = rows[0].id;
         token.email = email;
         token.role = role;
+        token.isAdmin = rows[0].is_admin === true;
         token.picture = (profile as { picture?: string })?.picture ?? null;
         return token;
       }

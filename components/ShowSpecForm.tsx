@@ -25,6 +25,7 @@ import {
   type BriefLayout,
   type GuidedAnswers,
 } from "@/lib/show-wizard";
+import { SHOW_GENRES } from "@/components/GenreCarousel";
 
 const DRAFT_KEY = "neon:new-show-draft";
 const LENGTHS = [3, 5, 10, 15, 20, 30, 45, 60];
@@ -266,6 +267,18 @@ export default function ShowSpecForm({ editShowId }: { editShowId?: string } = {
             ? "You're using the full show brief under More options."
             : "A sentence or two is enough. More detail makes better episodes."}
         </p>
+
+        <label htmlFor="spec-category">Category</label>
+        <select
+          id="spec-category"
+          value={spec.category}
+          onChange={(e) => set("category", e.target.value)}
+        >
+          <option value="">Pick a category (optional)</option>
+          {SHOW_GENRES.map((g) => (
+            <option key={g} value={g}>{g}</option>
+          ))}
+        </select>
 
         <label htmlFor="spec-audience">3. Who&apos;s it for?</label>
         <textarea

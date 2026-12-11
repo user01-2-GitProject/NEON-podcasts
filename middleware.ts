@@ -61,9 +61,11 @@ export default auth(async (req) => {
   if (isSelfServicePath(pathname)) {
     return NextResponse.next();
   }
-  const allowedOwner = (req.auth?.user as { role?: string } | undefined)?.role === "owner" && (process.env.OWNER_EMAILS || "")
+  const sessionUser = req.auth?.user as { role?: string; isAdmin?: boolean } | undefined;
+  const allowedOwner = sessionUser?.role === "owner" && (process.env.OWNER_EMAILS || "")
     .split(",").some((owner) => owner.trim().toLowerCase() === email.toLowerCase());
-  if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(req.method) && !allowedOwner) {
+  const isAdmin = sessionUser?.isAdmin === true;
+  if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(req.method) && !allowedOwner && !isAdmin) {
     return NextResponse.json({ error: "You don't have permission to do that." }, { status: 403 });
   }
   return NextResponse.next();

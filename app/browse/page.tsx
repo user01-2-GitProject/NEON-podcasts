@@ -16,6 +16,7 @@ type BrowseShow = {
   description: string;
   rss_token: string;
   is_official: boolean;
+  category: string;
   published_count: string;
   latest_at: string | null;
 };
@@ -38,7 +39,7 @@ export default async function BrowsePage() {
   let dbError: string | null = null;
   try {
     shows = (await sql`
-      select s.id, s.title, s.description, s.rss_token, coalesce(s.is_official, false) as is_official,
+      select s.id, s.title, s.description, s.rss_token, coalesce(s.is_official, false) as is_official, coalesce(s.category, '') as category,
         count(e.*) filter (where e.status = 'published') as published_count,
         max(e.published_at) as latest_at
       from shows s
@@ -85,6 +86,7 @@ export default async function BrowsePage() {
                     {show.is_official ? <OfficialBadge /> : null}
                     {show.title}
                     {isExampleShow(show.id) ? <span className="tag example">Example</span> : null}
+                    {show.category ? <span className="tag">{show.category}</span> : null}
                   </h2>
                   <p className="muted">{show.description || "No description."}</p>
                   <p className="muted">

@@ -12,9 +12,10 @@ export const dynamic = "force-dynamic";
 // which is owner-only (middleware) and validates like create.
 export default async function EditShowPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
-  const owner = (session?.user as { role?: string } | undefined)?.role === "owner";
+  const user = session?.user as { role?: string; isAdmin?: boolean } | undefined;
+  const canEdit = user?.role === "owner" || user?.isAdmin === true;
   const { id } = await params;
-  if (!owner) redirect(`/shows/${id}`);
+  if (!canEdit) redirect(`/shows/${id}`);
   const rows = (await sql`select id, title from shows where id = ${id}`) as { id: string; title: string }[];
   if (!rows[0]) notFound();
 
