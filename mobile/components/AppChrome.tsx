@@ -13,7 +13,7 @@ import { useUserProfile } from "../lib/user-profile";
 // LIVE is the big circle in the middle, Create sits at the far right.
 const NAV: { href: "/" | "/browse" | "/live" | "/downloads" | "/create"; label: string; icon: NavIconName | null }[] = [
   { href: "/", label: "Home", icon: "home" },
-  { href: "/browse", label: "Browse", icon: "browse" },
+  { href: "/browse", label: "Search", icon: "search" },
   { href: "/live", label: "LIVE", icon: null },
   { href: "/downloads", label: "Library", icon: "library" },
   { href: "/create", label: "Create", icon: "create" },

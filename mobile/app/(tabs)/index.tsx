@@ -1,15 +1,13 @@
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
-import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ImageSourcePropType, type ScrollViewInstance } from "react-native";
+import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { ErrorBanner, ListMessage } from "../../components";
-import { api, showByToken } from "../../lib/api";
-import { RADIO_STREAM_TITLE, RADIO_STREAM_URL } from "../../lib/config";
-import { coverArt } from "../../lib/cover-art";
+import { LiveHero } from "../../components/LiveHero";
+import { absoluteUrl, api, showByToken } from "../../lib/api";
 import { displayFont } from "../../lib/fonts";
 import { buildHome, GENRES, groundFor, type GenreId, type HomeEpisode, type HomeSection, type HomeShow } from "../../lib/home";
 import { loadHome } from "../../lib/home-api";
 import { usePlayer } from "../../lib/player";
-import { radioEpisode } from "../../lib/radio";
 import { themes, type ThemeColors } from "../../lib/theme";
 import { useTheme } from "../../lib/theme-context";
 import { useApi } from "../../lib/useApi";
@@ -17,8 +15,7 @@ import { useApi } from "../../lib/useApi";
 // The slate band behind the word card: BRAND.md slate with cream type.
 const SLATE: ThemeColors = { ...themes.dark, bg: themes.light.accent, muted: themes.light.bg };
 
-const art = (item: HomeShow | HomeEpisode) =>
-  coverArt("show_title" in item ? item.show_title : item.title, item.is_official, item.image_url);
+const art = (url: string) => ({ uri: absoluteUrl(url) });
 
 export default function Home() {
   const { data, setData, error, refreshing, refresh, token } = useApi(loadHome);
@@ -80,7 +77,6 @@ export default function Home() {
   const top = ground("carousel");
   const live = genre === "all" ? data?.live : null;
   const feature = home?.feature ?? null;
-  const radio = radioEpisode(RADIO_STREAM_URL, RADIO_STREAM_TITLE);
 
   return (
     <View style={{ flex: 1, backgroundColor: top.bg }}>
@@ -120,17 +116,11 @@ export default function Home() {
 
         {error && data ? <ErrorBanner message="Couldn't refresh. Showing the last load." onRetry={() => void refresh()} /> : null}
 
-        {live ? (
+        <LiveHero onPress={() => router.push("/live")} />
+
+        {!live && feature ? (
           <Feature
-            image={feature ? art(feature) : undefined}
-            title={live.title}
-            subtitle="Live now · NEON Live"
-            live
-            onPress={() => router.push({ pathname: "/live/[id]", params: { id: live.id } })}
-          />
-        ) : feature ? (
-          <Feature
-            image={art(feature)}
+            image={feature.image_url}
             title={feature.title}
             subtitle={feature.show_title}
             onPress={() => void playEpisode(feature)}
@@ -146,22 +136,6 @@ export default function Home() {
             accessibilityLabel="Needlessly Engineered Online Network"
           />
         </View>
-
-        {radio ? (
-          <Pressable
-            onPress={() => play(radio)}
-            style={[styles.radio, { backgroundColor: top.card, borderColor: top.hairline }]}
-            accessibilityRole="button"
-            accessibilityLabel={`Play ${radio.title}`}
-          >
-            <View style={[styles.radioDot, { backgroundColor: top.live }]} />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.radioLabel, { color: top.hairline }]}>RADIO STREAM</Text>
-              <Text style={[styles.radioTitle, { color: top.text }]} numberOfLines={1}>{radio.title}</Text>
-            </View>
-            <Text style={[styles.radioPlay, { color: top.text }]}>Play</Text>
-          </Pressable>
-        ) : null}
 
         {!home || home.empty ? (
           <View style={{ backgroundColor: ground("grid").bg, paddingBottom: 48 }}>
@@ -185,7 +159,7 @@ export default function Home() {
           >
             {home.grid.map((show) => (
               <Pressable key={show.id} onPress={() => openShow(show.id)} style={styles.clip} accessibilityRole="button" accessibilityLabel={show.title}>
-                <Image source={art(show)} style={styles.fill} resizeMode="cover" />
+                <Image source={art(show.image_url)} style={styles.fill} resizeMode="cover" />
               </Pressable>
             ))}
           </ScrollView>
@@ -205,7 +179,7 @@ export default function Home() {
           <View style={[styles.thumbs, { backgroundColor: ground("thumbs").bg }]}>
             {home.thumbs.map((show) => (
               <Pressable key={show.id} onPress={() => openShow(show.id)} style={styles.thumb} accessibilityRole="button" accessibilityLabel={show.title}>
-                <Image source={art(show)} style={styles.thumbArt} />
+                <Image source={art(show.image_url)} style={styles.thumbArt} />
                 <Text style={[styles.tileSub, { color: ground("thumbs").text }]} numberOfLines={1}>{show.title}</Text>
               </Pressable>
             ))}
@@ -223,7 +197,7 @@ export default function Home() {
               return (
                 <View key={episode.id} style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
                   <View style={styles.cardTop}>
-                    <Image source={art(episode)} style={styles.cardArt} />
+                    <Image source={art(episode.image_url)} style={styles.cardArt} />
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.rowTitle, { color: c.text }]} numberOfLines={2}>{episode.title}</Text>
                       <Text style={[styles.tileSub, { color: c.muted }]} numberOfLines={1}>{episode.show_title}</Text>
@@ -263,7 +237,7 @@ export default function Home() {
 
 // The 16:9 lead: small square icon bottom-left, title along the bottom.
 function Feature({ image, title, subtitle, live, onPress }: {
-  image?: ImageSourcePropType;
+  image: string | null;
   title: string;
   subtitle: string;
   live?: boolean;
@@ -271,7 +245,7 @@ function Feature({ image, title, subtitle, live, onPress }: {
 }) {
   return (
     <Pressable onPress={onPress} style={styles.feature} accessibilityRole="button" accessibilityLabel={`${live ? "Live: " : ""}${title}, ${subtitle}`}>
-      {image !== undefined ? <Image source={image} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+      {image ? <Image source={art(image)} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
       {live ? (
         <View style={[styles.badge, { backgroundColor: themes.dark.live }]}>
           <Text style={styles.badgeText}>LIVE</Text>
@@ -285,7 +259,7 @@ function Feature({ image, title, subtitle, live, onPress }: {
 function HeroCard({ show, colors: c, onOpen }: { show: HomeShow; colors: ThemeColors; onOpen: (id: string) => void }) {
   return (
     <Pressable onPress={() => onOpen(show.id)} accessibilityRole="button" accessibilityLabel={show.title}>
-      <Image source={art(show)} style={styles.heroArt} />
+      <Image source={art(show.image_url)} style={styles.heroArt} />
       <Text style={[styles.tileTitle, { color: c.text }]}>{show.title}</Text>
     </Pressable>
   );
@@ -325,7 +299,7 @@ function EpisodeRow({ episode, number, colors: c, onPlay }: { episode: HomeEpiso
       {number ? (
         <Text style={[styles.number, { color: c.hairline, fontFamily: displayFont }]}>{number}</Text>
       ) : (
-        <Image source={art(episode)} style={styles.rowArt} />
+        <Image source={art(episode.image_url)} style={styles.rowArt} />
       )}
       <View style={{ flex: 1 }}>
         <Text style={[styles.rowTitle, { color: c.text }]} numberOfLines={1}>{episode.title}</Text>

@@ -3,11 +3,12 @@ import { ListMessage } from "../../components";
 import { ShowName } from "../../components/OfficialBadge";
 import { useDownloads, type DownloadedEpisode } from "../../lib/downloads";
 import { usePlayer } from "../../lib/player";
-import { colors } from "../../lib/theme";
+import { useTheme } from "../../lib/theme-context";
 
 export default function Downloads() {
   const { downloads, remove } = useDownloads();
   const { play, current } = usePlayer();
+  const { colors } = useTheme();
 
   return (
     <FlatList<DownloadedEpisode>
@@ -19,21 +20,21 @@ export default function Downloads() {
         <ListMessage message="Nothing downloaded yet." detail="Download an episode to listen offline." />
       }
       renderItem={({ item: { episode } }) => (
-        <View style={[styles.card, current?.id === episode.id && { borderColor: colors.accent }]}>
+        <View style={[styles.card, { backgroundColor: colors.card }, current?.id === episode.id && { borderColor: colors.accent }]}>
           <Pressable onPress={() => play(episode)} style={{ flex: 1 }}>
-            <Text style={styles.title}>{episode.title}</Text>
-            <ShowName official={episode.show_is_official} style={styles.sub}>
+            <Text style={[styles.title, { color: colors.text }]}>{episode.title}</Text>
+            <ShowName official={episode.show_is_official} style={[styles.sub, { color: colors.muted }]}>
               {episode.show_title}
-              {episode.published_at ? ` · ${new Date(episode.published_at).toLocaleDateString()}` : ""}
+              {episode.published_at ? ` \u00b7 ${new Date(episode.published_at).toLocaleDateString()}` : ""}
             </ShowName>
           </Pressable>
           <Pressable
             onPress={() => remove(episode.id)}
-            style={styles.btn}
+            style={[styles.btn, { borderColor: colors.danger }]}
             accessibilityRole="button"
             accessibilityLabel="Delete download"
           >
-            <Text style={styles.btnText}>Delete</Text>
+            <Text style={[styles.btnText, { color: colors.danger }]}>Delete</Text>
           </Pressable>
         </View>
       )}
@@ -46,14 +47,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: colors.card,
     padding: 14,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: "transparent",
   },
-  title: { color: colors.text, fontWeight: "600", fontSize: 16 },
-  sub: { color: colors.muted, marginTop: 4 },
-  btn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: colors.danger },
-  btnText: { color: colors.danger, fontWeight: "700", fontSize: 13 },
+  title: { fontWeight: "600", fontSize: 16 },
+  sub: { marginTop: 4 },
+  btn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1 },
+  btnText: { fontWeight: "700", fontSize: 13 },
 });

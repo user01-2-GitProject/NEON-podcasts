@@ -21,6 +21,7 @@ import {
 } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { colors } from "../../lib/theme";
+import { useTheme } from "../../lib/theme-context";
 
 const TURN_POLL_MS = 2500;
 const SESSION_POLL_MS = 5000;
@@ -39,6 +40,7 @@ function statusLabel(status: LiveSession["status"] | undefined): string {
 export default function LiveSessionScreen() {
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { token, signOut } = useAuth();
+  const { colors } = useTheme();
 
   const [session, setSession] = useState<LiveSession | null>(null);
   const [participants, setParticipants] = useState<LiveParticipant[]>([]);
