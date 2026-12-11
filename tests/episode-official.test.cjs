@@ -134,6 +134,7 @@ const EpisodesPanel = compile("components/EpisodesPanel.tsx", {
   "next/link": { default: ({ children, ...props }) => React.createElement("a", props, children) },
   "next/navigation": { useRouter: () => ({ refresh() {} }) },
   "@/components/OfficialBadge": { default: badge },
+  "@/components/VideoClipCreator": { default: () => null },
   "./generation-client": { readJson: async () => ({}) },
 }, true).default;
 
