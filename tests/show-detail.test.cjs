@@ -10,7 +10,7 @@ const episodes = readFileSync("components/EpisodesPanel.tsx", "utf8");
 test("the show page delegates its product-page layout to ShowHero", () => {
   assert.match(page, /import ShowHero from "@\/components\/ShowHero"/);
   assert.match(page, /import "\.\/show-detail\.css"/);
-  assert.match(page, /<ShowHero show=\{show\} owner=\{owner\} justSaved=\{justSaved\}>/);
+  assert.match(page, /<ShowHero show=\{show\} owner=\{canEdit\} justSaved=\{justSaved\}>/);
   assert.match(page, /<EpisodesPanel[\s\S]*<\/ShowHero>/);
   // No second copy of the old hero panel left behind.
   assert.doesNotMatch(page, /<img className="show-art"/);

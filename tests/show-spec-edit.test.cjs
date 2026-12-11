@@ -46,7 +46,7 @@ const put = (body) =>
 
 test("showToSpec inverts specToShowFields for stored fields", () => {
   const back = specLib.showToSpec(storedShow(parsed), storedProns(parsed));
-  const expected = { ...parsed, category: "", language: "en-us", explicit: false, tags: [] };
+  const expected = { ...parsed, language: "en-us", explicit: false, tags: [] };
   assert.deepEqual(back, expected);
 });
 
