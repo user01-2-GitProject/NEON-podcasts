@@ -105,9 +105,9 @@ export default function CoverCropper({ file, onCancel, onDone }: { file: File; o
       role="dialog"
       aria-modal="true"
       aria-label="Fit your cover"
-      style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
+      style={{ position: "fixed", inset: 0, zIndex: 1000, background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
     >
-      <div style={{ width: "100%", maxWidth: 440, display: "flex", flexDirection: "column", gap: 12, color: "#fff" }}>
+      <div style={{ width: "100%", maxWidth: 440, display: "flex", flexDirection: "column", gap: 12, color: "var(--text)" }}>
         <strong style={{ fontSize: 18 }}>Fit your cover</strong>
         <span className="muted">Drag to move it. Pinch or slide to zoom. What&apos;s in the box is your cover.</span>
         <div
@@ -116,7 +116,7 @@ export default function CoverCropper({ file, onCancel, onDone }: { file: File; o
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          style={{ position: "relative", width: "100%", aspectRatio: "1 / 1", overflow: "hidden", borderRadius: 8, outline: "2px solid #fff", background: "#111", touchAction: "none", cursor: "grab" }}
+          style={{ position: "relative", width: "100%", aspectRatio: "1 / 1", overflow: "hidden", borderRadius: 8, outline: "2px solid var(--accent)", background: "var(--panel)", touchAction: "none", cursor: "grab" }}
         >
           {img && crop ? (
             // eslint-disable-next-line @next/next/no-img-element
