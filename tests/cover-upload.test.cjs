@@ -28,7 +28,7 @@ function jpeg(w, h, channels = 3) {
 
 test("imageInfo reads PNG and JPEG sizes from the header", async () => {
   const { imageInfo } = await import("../lib/cover-upload.ts");
-  assert.deepEqual(imageInfo(png(3000, 3000)), { contentType: "image/png", width: 3000, height: 3000 });
+  assert.deepEqual(imageInfo(png(3000, 3000)), { contentType: "image/png", width: 3000, height: 3000, alpha: false });
   assert.deepEqual(imageInfo(jpeg(1400, 1400)), { contentType: "image/jpeg", width: 1400, height: 1400, cmyk: false });
   assert.equal(imageInfo(Buffer.from("<svg></svg>")), null);
   assert.equal(imageInfo(Buffer.from("GIF89a....")), null);
@@ -70,4 +70,28 @@ test("showToSpec leaves an uploaded cover out of the editable setup", async () =
   assert.equal(showToSpec({ ...base, image_url: "/art/abc?u=1" }, []).image_url, "");
   const site = "https://needlesslyengineeredonlinenetwork.com/a.png";
   assert.equal(showToSpec({ ...base, image_url: site }, []).image_url, site);
+});
+
+test("checkCover refuses see-through PNGs", async () => {
+  const { checkCover } = await import("../lib/cover-upload.ts");
+  const b = png(3000, 3000);
+  b[25] = 6; // RGBA
+  assert.match(checkCover(b).error, /see-through/);
+});
+
+test("crop box keeps the picture covering the square and maps to 3000 px", async () => {
+  const { centredCrop, clampCrop, zoomCrop, outputRect } = await import("../lib/cover-crop.ts");
+  const c = centredCrop(300, 4000, 3000); // landscape photo
+  assert.equal(c.scale, 0.1);
+  assert.equal(c.y, 0);
+  assert.equal(c.x, -50);
+  // Dragging too far snaps back so no empty edge shows.
+  assert.deepEqual(clampCrop({ ...c, x: 40, y: 40 }, 300, 4000, 3000), { x: 0, y: 0, scale: 0.1 });
+  assert.deepEqual(clampCrop({ ...c, x: -999 }, 300, 4000, 3000).x, -100);
+  // Zooming out past "fill" is not allowed.
+  assert.equal(zoomCrop(c, 0.5, 300, 4000, 3000).scale, 0.1);
+  // 2x zoom about the centre keeps the centre in place.
+  const z = zoomCrop(c, 2, 300, 4000, 3000);
+  assert.equal((150 - z.x) / z.scale, (150 - c.x) / c.scale);
+  assert.deepEqual(outputRect(c, 300, 4000, 3000), { dx: -500, dy: 0, dw: 4000, dh: 3000 });
 });
