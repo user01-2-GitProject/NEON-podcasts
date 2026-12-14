@@ -1,10 +1,11 @@
 "use client";
 
-// The show's cover, for owners: upload your own square picture (checked
-// against Apple's rules on the server), or go back to the free cover made
-// from the show's name.
+// The show's cover, for owners: pick any picture and fit it in the crop box
+// (sized to Apple's 3000 × 3000 in the browser, checked again on the
+// server), or go back to the free cover made from the show's name.
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import CoverCropper from "@/components/CoverCropper";
 
 export default function ShowArtworkForm({ showId, initialImageUrl }: { showId: string; initialImageUrl: string | null }) {
   const router = useRouter();
@@ -12,6 +13,7 @@ export default function ShowArtworkForm({ showId, initialImageUrl }: { showId: s
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [picked, setPicked] = useState<File | null>(null);
   const uploaded = !!initialImageUrl && initialImageUrl.startsWith(`/art/${showId}?u=`);
 
   async function send(method: "POST" | "DELETE", file?: File) {
@@ -40,17 +42,18 @@ export default function ShowArtworkForm({ showId, initialImageUrl }: { showId: s
   return (
     <div style={{ marginTop: 12 }}>
       <p className="muted">
-        {uploaded ? "This show uses the cover you uploaded." : "Your cover is made for you from the show's name."} Apple
-        wants a square JPG or PNG, 1400 to 3000 pixels wide.
+        {uploaded ? "This show uses the cover you uploaded." : "Your cover is made for you from the show's name."} Pick any
+        picture. You fit it in a square box and we size it for Apple.
       </p>
       <input
         ref={input}
         type="file"
-        accept="image/png,image/jpeg"
+        accept="image/*"
         style={{ display: "none" }}
         onChange={(e) => {
           const f = e.target.files?.[0];
-          if (f) void send("POST", f);
+          if (f) setPicked(f);
+          e.target.value = "";
         }}
       />
       <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()}>
@@ -60,6 +63,16 @@ export default function ShowArtworkForm({ showId, initialImageUrl }: { showId: s
         <button type="button" className="btn secondary" disabled={busy} onClick={() => void send("DELETE")}>
           Use the free cover
         </button>
+      ) : null}
+      {picked ? (
+        <CoverCropper
+          file={picked}
+          onCancel={() => setPicked(null)}
+          onDone={(jpeg) => {
+            setPicked(null);
+            void send("POST", jpeg);
+          }}
+        />
       ) : null}
       {error ? <p className="error">{error}</p> : null}
       {done ? <p className="muted">{done}</p> : null}

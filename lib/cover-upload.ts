@@ -14,12 +14,15 @@ export interface ImageInfo {
   height: number;
   /** JPEG only: 4 colour channels means CMYK, which Apple refuses. */
   cmyk?: boolean;
+  /** PNG only: has a see-through (alpha) channel, which Apple refuses. */
+  alpha?: boolean;
 }
 
 export function imageInfo(buf: Buffer): ImageInfo | null {
   // PNG: 8-byte signature, then the IHDR chunk holds width and height.
   if (buf.length >= 24 && buf.readUInt32BE(0) === 0x89504e47 && buf.readUInt32BE(4) === 0x0d0a1a0a && buf.toString("ascii", 12, 16) === "IHDR") {
-    return { contentType: "image/png", width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    const colourType = buf.length > 25 ? buf[25] : 0; // 4 and 6 carry alpha
+    return { contentType: "image/png", width: buf.readUInt32BE(16), height: buf.readUInt32BE(20), alpha: colourType === 4 || colourType === 6 };
   }
   // JPEG: walk the segments until a start-of-frame marker.
   if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
@@ -66,6 +69,7 @@ export function checkCover(buf: Buffer): { contentType: ImageInfo["contentType"]
   if (info.width < COVER_MIN_PX || info.width > COVER_MAX_PX) {
     return { error: `Apple needs a square between ${COVER_MIN_PX} and ${COVER_MAX_PX} pixels wide. This one is ${info.width}.` };
   }
+  if (info.alpha) return { error: "Apple doesn't allow see-through covers. Pick the picture again and it'll be fixed for you." };
   if (info.cmyk) return { error: "This JPG uses print (CMYK) colours. Save it in RGB and try again." };
   return { contentType: info.contentType };
 }
