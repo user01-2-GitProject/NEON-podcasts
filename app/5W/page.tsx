@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function FiveWPage() {
   return (
-    <main style={{ margin: 0, padding: 0 }}>
+    <main style={{ display: "flex", flexDirection: "column", height: "100vh", margin: 0, padding: 0 }}>
       <header
         style={{
           display: "flex",
@@ -18,6 +18,7 @@ export default function FiveWPage() {
           justifyContent: "space-between",
           padding: "0.5rem 1rem",
           background: "#183341",
+          flexShrink: 0
         }}
       >
         <Link href="/" aria-label="NEON home">
@@ -31,7 +32,7 @@ export default function FiveWPage() {
       <iframe
         src="/5w-atlas.html"
         title="The 5W Global Atlas"
-        style={{ border: 0, width: "100%", height: "calc(100vh - 52px)", display: "block" }}
+        style={{ border: 0, width: "100%", flex: 1, display: "block" }}
       />
     </main>
   );
