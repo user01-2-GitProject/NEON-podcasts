@@ -1798,7 +1798,8 @@
         setFetching(false);
         render();
         renderSheet();
-      }).catch(function () {
+      }).catch(function (err) {
+        console.error("5W Atlas: failed to fetch edition", err);
         setFetching(false);
         if (!state.live) {
           var newest = state.stories.slice().sort(function (a, b) {
