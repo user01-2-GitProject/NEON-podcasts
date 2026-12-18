@@ -17,7 +17,7 @@ export default function FiveWPage() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "0.5rem 1rem",
-          background: "#183341",
+          background: "var(--navy, inherit)",
           flexShrink: 0
         }}
       >
@@ -25,7 +25,7 @@ export default function FiveWPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/neon-logo-orbit-still.png" alt="NEON" height={36} />
         </Link>
-        <Link href="/blog/one-shot-atlas" style={{ color: "#F9F2E2", fontSize: 14 }}>
+        <Link href="/blog/one-shot-atlas" style={{ color: "inherit", fontSize: 14 }}>
           How we one-shot it →
         </Link>
       </header>
