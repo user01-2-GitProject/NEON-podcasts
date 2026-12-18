@@ -1506,7 +1506,9 @@
      "refresh-label", "globe-caption", "lead", "index", "sheet-root", "globe-figure",
      "btn-download"].forEach(function (id) { els[id] = document.getElementById(id); });
 
-    var globe = createGlobe(document.getElementById("globe"), function (id) {
+    var globeCanvas = document.getElementById("globe");
+    if (!globeCanvas) return;
+    var globe = createGlobe(globeCanvas, function (id) {
       var story = state.stories.filter(function (s) { return s.id === id; })[0];
       if (story) openDetail(story);
     });
