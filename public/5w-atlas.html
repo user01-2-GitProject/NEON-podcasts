@@ -1504,7 +1504,11 @@
     ["mast-date", "mast-count", "f-year", "f-topic", "f-region", "f-sort", "f-group",
      "f-search", "f-severity", "sev-badge", "status-line", "btn-refresh", "refresh-icon",
      "refresh-label", "globe-caption", "lead", "index", "sheet-root", "globe-figure",
-     "btn-download"].forEach(function (id) { els[id] = document.getElementById(id); });
+     "btn-download"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) console.warn("5W Atlas: missing element #" + id);
+      els[id] = el;
+    });
 
     var globeCanvas = document.getElementById("globe");
     if (!globeCanvas) return;
