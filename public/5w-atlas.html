@@ -1160,6 +1160,7 @@
 
     function createGlobe(canvas, onSelect) {
       var ctx = canvas.getContext("2d");
+      if (!ctx) return { setStories: function() {}, flyToStory: function() {}, zoomBy: function() {}, resetView: function() {} };
       var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var dotSprite = makeDotSprite();
       var coreSprite = makeGlowSprite("#fff6e0");
