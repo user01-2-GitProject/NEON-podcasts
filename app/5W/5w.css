@@ -1,7 +1,7 @@
 /* =========================================================
-   5W Global News — show page
-   Two-rectangle widget: headline + 5Ws on top, player below.
-   Clicking the globe icon opens the full atlas overlay.
+   5W Global News — single-card widget layout
+   Top: globe icon (left) + headline & 5W answers (right)
+   Bottom: full-width audio player bar
    ========================================================= */
 
 .fivew-page {
@@ -9,6 +9,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: #183341;
 }
 
 /* --- Top bar --- */
@@ -19,44 +20,50 @@
   padding: 10px 16px;
   background: #183341;
   border-bottom: 1px solid #A8895E;
+  flex-shrink: 0;
 }
 .fivew-topbar a { color: #D9C79A; text-decoration: none; font-size: 14px; }
 .fivew-topbar a:hover { text-decoration: underline; }
 
-/* --- Hero widget: the two stacked rectangles --- */
-.fivew-widget {
+/* --- The single card widget --- */
+.fivew-card {
   max-width: 720px;
   width: 100%;
-  margin: 0 auto;
-  padding: 24px 16px;
-}
-
-/* Top rectangle: headline + 5Ws + globe icon */
-.fivew-headline-box {
-  background: #183341;
+  margin: 24px auto;
   border: 1px solid #A8895E;
-  border-radius: 12px 12px 0 0;
-  padding: 24px;
-  display: flex;
-  gap: 20px;
-  align-items: center;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #F9F2E2;
 }
 
-.fivew-globe-btn {
+/* Top half: globe + headline/5Ws side by side */
+.fivew-card-top {
+  display: flex;
+  gap: 0;
+  min-height: 200px;
+}
+
+/* Globe icon — left column */
+.fivew-globe-col {
   flex-shrink: 0;
-  width: 80px;
-  height: 80px;
-  border-radius: 12px;
-  border: 2px solid #A8895E;
-  overflow: hidden;
-  cursor: pointer;
-  background: transparent;
+  width: 200px;
+  border-right: 1px solid #A8895E;
+  display: flex;
+  align-items: stretch;
+}
+.fivew-globe-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
   padding: 0;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  margin: 0;
+  cursor: pointer;
+  background: #183341;
+  transition: filter 160ms ease;
 }
 .fivew-globe-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 16px rgba(168, 137, 94, 0.4);
+  filter: brightness(1.1);
 }
 .fivew-globe-btn img {
   width: 100%;
@@ -65,73 +72,77 @@
   display: block;
 }
 
-.fivew-headline-text {
+/* Headline + 5Ws — right column */
+.fivew-headline-col {
   flex: 1;
   min-width: 0;
-}
-.fivew-headline-text h1 {
-  font-family: var(--font-display, 'Bodoni Moda', serif);
-  font-size: 24px;
-  font-weight: 700;
-  color: #F9F2E2;
-  margin: 0 0 8px;
-  line-height: 1.15;
-}
-.fivew-5ws {
+  padding: 20px 24px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  justify-content: center;
 }
-.fivew-5w-tag {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid #A8895E;
-  font-size: 12px;
+.fivew-headline {
+  font-family: var(--font-display, 'Bodoni Moda', serif);
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  color: #183341;
+  margin: 0 0 14px;
+  line-height: 1.2;
   text-transform: uppercase;
-  color: #D9C79A;
-  background: rgba(168, 137, 94, 0.12);
+  letter-spacing: 0.5px;
 }
-.fivew-headline-sub {
-  color: #B9C3C5;
-  font-size: 13px;
-  margin-top: 10px;
+
+/* 5W answer lines */
+.fivew-answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fivew-answers li {
+  font-size: 14px;
+  color: #183341;
   line-height: 1.4;
 }
-
-/* Bottom rectangle: player area */
-.fivew-player-box {
-  background: #F9F2E2;
-  border: 1px solid #A8895E;
-  border-top: none;
-  border-radius: 0 0 12px 12px;
-  padding: 20px 24px;
-}
-.fivew-player-box h2 {
-  font-family: var(--font-display, 'Bodoni Moda', serif);
-  font-size: 18px;
-  font-weight: 600;
-  color: #183341;
-  margin: 0 0 4px;
-}
-.fivew-player-meta {
+.fivew-answers .fivew-label {
+  display: inline-block;
+  min-width: 20px;
+  font-weight: 700;
+  color: #A8895E;
+  text-transform: lowercase;
   font-size: 13px;
-  color: #55666E;
-  margin-bottom: 12px;
-}
-.fivew-player-box audio {
-  width: 100%;
-  display: block;
 }
 
-/* No-episode state */
+/* Divider between top and player */
+.fivew-divider {
+  height: 1px;
+  background: #A8895E;
+}
+
+/* Player bar — full-width bottom */
+.fivew-player-bar {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border-top: 1px solid #A8895E;
+}
+.fivew-player-bar audio {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  height: 36px;
+}
 .fivew-player-empty {
+  padding: 16px 20px;
   text-align: center;
-  padding: 16px 0;
   color: #55666E;
   font-size: 14px;
+  background: #fff;
+  border-top: 1px solid #A8895E;
 }
 
 /* --- Atlas overlay (full-screen iframe) --- */
@@ -183,6 +194,12 @@
   margin: 0 auto;
   padding: 0 16px 24px;
 }
+.fivew-editions h2 {
+  font-family: var(--font-display, 'Bodoni Moda', serif);
+  font-size: 20px;
+  color: #F9F2E2;
+  margin: 8px 0 16px;
+}
 .fivew-edition-card {
   background: #F9F2E2;
   border: 1px solid #A8895E;
@@ -205,7 +222,7 @@
   margin-top: 10px;
 }
 
-/* --- Blog link section --- */
+/* --- Blog link --- */
 .fivew-blog {
   max-width: 720px;
   width: 100%;
@@ -214,7 +231,7 @@
 }
 .fivew-blog-link {
   display: block;
-  background: #183341;
+  background: rgba(249, 242, 226, 0.08);
   border: 1px solid #A8895E;
   border-radius: 12px;
   padding: 20px 24px;
@@ -223,7 +240,7 @@
   font-size: 15px;
   transition: background 120ms ease;
 }
-.fivew-blog-link:hover { background: #1f3f50; }
+.fivew-blog-link:hover { background: rgba(249, 242, 226, 0.14); }
 .fivew-blog-link strong {
   display: block;
   font-family: var(--font-display, 'Bodoni Moda', serif);
@@ -256,10 +273,17 @@
 .fivew-subscribe a:hover { background: rgba(168, 137, 94, 0.1); }
 
 /* --- Responsive --- */
-@media (max-width: 480px) {
-  .fivew-headline-box { padding: 16px; gap: 14px; }
-  .fivew-globe-btn { width: 60px; height: 60px; }
-  .fivew-headline-text h1 { font-size: 20px; }
-  .fivew-player-box { padding: 16px; }
+@media (max-width: 520px) {
+  .fivew-card { margin: 16px; }
+  .fivew-card-top { flex-direction: column; }
+  .fivew-globe-col {
+    width: 100%;
+    height: 180px;
+    border-right: none;
+    border-bottom: 1px solid #A8895E;
+  }
+  .fivew-headline-col { padding: 16px; }
+  .fivew-headline { font-size: 18px; }
+  .fivew-player-bar { padding: 12px 16px; }
   .fivew-edition-card { padding: 16px; }
 }

@@ -9,8 +9,6 @@ import "./5w.css";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FIVEW_TAGS = ["Who", "What", "When", "Where", "Why", "How"];
-
 export const metadata: Metadata = {
   title: "5W Global News — NEON",
   description:
@@ -62,12 +60,11 @@ export default async function FiveWPage() {
   `) as Show[];
 
   const globalEdition = shows.find((s) => s.title.includes("Global"));
-  const usaEdition = shows.find((s) => s.title.includes("USA"));
   const primaryShow = globalEdition || shows[0];
 
   let latestEpisode: Episode | null = null;
   let latestToken = "";
-  let allEpisodes: (Episode & { _show_title: string; _token: string })[] = [];
+  const allEpisodes: (Episode & { _show_title: string; _token: string })[] = [];
 
   for (const show of shows) {
     const eps = (await sql`
@@ -99,6 +96,9 @@ export default async function FiveWPage() {
 
   const coverSrc = primaryShow ? artworkPath(primaryShow) : "/brand/5w-cover-global.jpg";
 
+  const headline = latestEpisode?.title || "5W Global News";
+  const fiveWs = parseFiveWs(latestEpisode);
+
   return (
     <div className="fivew-page">
       {/* Top bar */}
@@ -110,47 +110,48 @@ export default async function FiveWPage() {
         <Link href="/blog/one-shot-atlas">How we built the Atlas →</Link>
       </header>
 
-      {/* Main content area */}
-      <div className="blend-navy" style={{ flex: 1, paddingTop: 8, paddingBottom: 24 }}>
-        {/* Hero widget: two stacked rectangles */}
-        <div className="fivew-widget">
-          {/* Top rectangle: headline + 5Ws + globe */}
-          <div className="fivew-headline-box">
-            <AtlasOverlay>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={coverSrc} alt="5W Globe — tap to open the atlas" />
-            </AtlasOverlay>
+      {/* Main content */}
+      <div style={{ flex: 1, paddingBottom: 32 }}>
 
-            <div className="fivew-headline-text">
-              <h1>5W Global News</h1>
-              <div className="fivew-5ws">
-                {FIVEW_TAGS.map((tag) => (
-                  <span key={tag} className="fivew-5w-tag">{tag}</span>
-                ))}
+        {/* The single-card widget */}
+        <div style={{ maxWidth: 720, width: "100%", margin: "0 auto", padding: "24px 16px" }}>
+          <div className="fivew-card">
+            {/* Top half: globe icon (left) + headline & 5Ws (right) */}
+            <div className="fivew-card-top">
+              <div className="fivew-globe-col">
+                <AtlasOverlay>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={coverSrc} alt="5W Globe — tap to open the atlas" />
+                </AtlasOverlay>
               </div>
-              <p className="fivew-headline-sub">
-                Tap the globe to explore today's stories on the interactive 3D atlas.
-              </p>
-            </div>
-          </div>
 
-          {/* Bottom rectangle: latest episode player */}
-          <div className="fivew-player-box">
+              <div className="fivew-headline-col">
+                <h1 className="fivew-headline">{headline}</h1>
+                <ul className="fivew-answers">
+                  <li><span className="fivew-label">w:</span> {fiveWs.who}</li>
+                  <li><span className="fivew-label">w:</span> {fiveWs.what}</li>
+                  <li><span className="fivew-label">w:</span> {fiveWs.when}</li>
+                  <li><span className="fivew-label">w:</span> {fiveWs.where}</li>
+                  <li><span className="fivew-label">w:</span> {fiveWs.why}</li>
+                  <li><span className="fivew-label">h:</span> {fiveWs.how}</li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Bottom: full-width player bar */}
             {latestEpisode && latestAudioSrc ? (
-              <>
-                <h2>{latestEpisode.title}</h2>
-                <p className="fivew-player-meta">
-                  {formatDate(latestEpisode.published_at || latestEpisode.created_at)}
-                  {latestEpisode.duration_seconds
-                    ? ` · ${formatDuration(latestEpisode.duration_seconds)}`
-                    : ""}
-                </p>
-                <audio controls preload="none" src={`${latestAudioSrc}&src=web`} />
-              </>
+              <div className="fivew-player-bar">
+                <audio
+                  controls
+                  preload="none"
+                  src={`${latestAudioSrc}${latestAudioSrc.includes("?") ? "&" : "?"}src=web`}
+                  style={{ width: "100%" }}
+                />
+              </div>
             ) : (
-              <p className="fivew-player-empty">
-                No episodes published yet. The first 5W broadcast is coming soon.
-              </p>
+              <div className="fivew-player-empty">
+                First broadcast coming soon — tap the globe to explore today's stories.
+              </div>
             )}
           </div>
         </div>
@@ -158,15 +159,7 @@ export default async function FiveWPage() {
         {/* Edition cards */}
         {shows.length > 1 ? (
           <section className="fivew-editions">
-            <h2 style={{
-              fontFamily: "var(--font-display, 'Bodoni Moda', serif)",
-              fontSize: 20,
-              color: "#F9F2E2",
-              margin: "8px 0 16px",
-            }}>
-              Editions
-            </h2>
-
+            <h2>Editions</h2>
             {shows.map((show) => {
               const showEps = allEpisodes.filter((e) => e.show_id === show.id).slice(0, 3);
               return (
@@ -210,7 +203,12 @@ export default async function FiveWPage() {
                             {dur ? ` · ${dur}` : ""}
                           </p>
                           {src ? (
-                            <audio controls preload="none" src={`${src}${src.includes("?") ? "&" : "?"}src=web`} />
+                            <audio
+                              controls
+                              preload="none"
+                              src={`${src}${src.includes("?") ? "&" : "?"}src=web`}
+                              style={{ width: "100%" }}
+                            />
                           ) : null}
                         </div>
                       );
@@ -248,4 +246,35 @@ export default async function FiveWPage() {
       </div>
     </div>
   );
+}
+
+type FiveWs = { who: string; what: string; when: string; where: string; why: string; how: string };
+
+function parseFiveWs(episode: Episode | null): FiveWs {
+  const fallback: FiveWs = {
+    who: "World leaders, lawmakers, and the people they affect",
+    what: "Today's top stories, rated by severity",
+    when: new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }),
+    where: "Every continent, mapped on a 3D globe",
+    why: "Because the full story needs all five answers",
+    how: "AI-voiced briefings, updated daily",
+  };
+
+  if (!episode?.show_notes) return fallback;
+
+  const notes = episode.show_notes;
+  const extract = (label: string): string | null => {
+    const re = new RegExp(`(?:^|\\n)\\s*${label}\\s*[:：]\\s*(.+?)(?:\\n|$)`, "i");
+    const m = notes.match(re);
+    return m ? m[1].trim() : null;
+  };
+
+  return {
+    who: extract("who") || fallback.who,
+    what: extract("what") || fallback.what,
+    when: extract("when") || fallback.when,
+    where: extract("where") || fallback.where,
+    why: extract("why") || fallback.why,
+    how: extract("how") || fallback.how,
+  };
 }
