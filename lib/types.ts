@@ -28,6 +28,8 @@ export interface Show {
   /** True for shows made and run by NEON itself — shows a badge next to the title. */
   is_official?: boolean;
   next_run_at: string | null;
+  apple_podcasts_url?: string | null;
+  spotify_url?: string | null;
   is_active: boolean;
   created_at: string;
 }
