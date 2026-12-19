@@ -166,17 +166,7 @@ export default async function FiveWPage() {
                 <div key={show.id} className="fivew-edition-card">
                   <h3>{show.title}</h3>
                   <p className="muted">{show.description || "5W News"}</p>
-                  <p className="muted" style={{ fontSize: 12 }}>
-                    {show.title.includes("USA")
-                      ? "Monday – Friday"
-                      : show.title.includes("Global")
-                        ? "Weekends"
-                        : show.cadence === "weekdays"
-                          ? "Weekday mornings"
-                          : show.cadence === "daily"
-                            ? "Every morning"
-                            : show.cadence || ""}
-                  </p>
+                  <p className="muted" style={{ fontSize: 12 }}>Daily</p>
 
                   {(show.apple_podcasts_url || show.spotify_url) ? (
                     <div className="fivew-subscribe">
@@ -259,7 +249,7 @@ function parseFiveWs(episode: Episode | null): FiveWs {
     when: new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }),
     where: "Every continent, mapped on a 3D globe",
     why: "Because the full story needs all five answers",
-    how: "AI-voiced briefings — USA weekdays, Global weekends",
+    how: "AI-voiced daily briefings, USA and Global editions",
   };
 
   if (!episode?.show_notes) return fallback;
