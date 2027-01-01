@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db";
+import { isOwnerRequest } from "@/lib/token-owner";
 
 export const runtime = "nodejs";
 
@@ -7,6 +8,10 @@ type Params = { params: Promise<{ id: string }> };
 // Downloads the episode script as Markdown — the file you feed to an external
 // narrator (e.g. Muse) to render the audio. ?inline=1 shows it in the browser.
 export async function GET(req: Request, { params }: Params) {
+  // Scripts (incl. unpublished drafts) are owner authoring content, not member-readable.
+  if (!(await isOwnerRequest(req))) {
+    return new Response("Not found", { status: 404 });
+  }
   const { id } = await params;
   const rows = (await sql`
     select title, script, show_notes from episodes where id = ${id}

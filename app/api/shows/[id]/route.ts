@@ -4,17 +4,24 @@ import { firstSlot, isCadence } from "@/lib/cadence";
 import { scheduleError } from "@/lib/schedule";
 import { parseImageUrl } from "@/lib/show-image";
 import { getStorage } from "@/lib/storage";
+import { isOwnerRequest } from "@/lib/token-owner";
 import type { Show } from "@/lib/types";
 
 export const runtime = "nodejs";
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(req: Request, { params }: Params) {
   const { id } = await params;
   const rows = (await sql`select * from shows where id = ${id}`) as Show[];
   if (!rows[0]) return NextResponse.json({ error: "We couldn't find that show." }, { status: 404 });
-  return NextResponse.json({ show: rows[0] });
+  // rss_token is a feed capability secret — only the owner may read it back.
+  const show = rows[0];
+  if (!(await isOwnerRequest(req))) {
+    const { rss_token: _rss, ...publicShow } = show as Show & { rss_token?: string };
+    return NextResponse.json({ show: publicShow });
+  }
+  return NextResponse.json({ show });
 }
 
 export async function PATCH(req: Request, { params }: Params) {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { extractDocumentText } from "@/lib/documents";
 import { fetchPageText } from "@/lib/fetch-page";
+import { isOwnerRequest } from "@/lib/token-owner";
 import type { Briefing } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -9,7 +10,11 @@ export const maxDuration = 60;
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(req: Request, { params }: Params) {
+  // Briefings are the owner's private source material — not member-readable.
+  if (!(await isOwnerRequest(req))) {
+    return NextResponse.json({ error: "You don't have permission to do that." }, { status: 403 });
+  }
   const { id } = await params;
   const briefings = (await sql`
     select * from show_briefings where show_id = ${id} order by uploaded_at desc

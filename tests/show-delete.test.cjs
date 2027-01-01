@@ -24,6 +24,7 @@ function showRoute(sql, storage) {
     "@/lib/schedule": { scheduleError: () => null },
     "@/lib/show-image": { parseImageUrl: () => null },
     "@/lib/storage": { getStorage: () => storage },
+    "@/lib/token-owner": { isOwnerRequest: async () => true },
   });
 }
 
