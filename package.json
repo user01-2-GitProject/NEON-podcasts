@@ -24,6 +24,7 @@
     "next-auth": "^5.0.0-beta.32",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "undici": "^7.30.5",
     "unpdf": "^2.2.2"
   },
   "devDependencies": {
