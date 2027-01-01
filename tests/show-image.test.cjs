@@ -43,6 +43,7 @@ function patchRoute(sql) {
     "@/lib/cadence": require("../lib/cadence.ts"),
     "@/lib/show-image": require("../lib/show-image.ts"),
     "@/lib/storage": { getStorage: () => ({ delete: async () => {} }) },
+    "@/lib/token-owner": { isOwnerRequest: async () => true },
   }).PATCH;
 }
 
